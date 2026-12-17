@@ -1,0 +1,495 @@
+<!DOCTYPE HTML>
+<html lang="en" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Keys and commands - yavcpdf</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A minimal, keyboard-driven PDF viewer">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="docs/theme/video.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">yavcpdf</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/araaha/yavcpdf" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+                        <a href="https://github.com/araaha/yavcpdf/edit/main/docs/keys.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="keys-and-commands"><a class="header" href="#keys-and-commands">Keys and commands</a></h1>
+<p>Part of the <a href="README.html">yavcpdf</a> documentation.</p>
+<h2 id="keys"><a class="header" href="#keys">Keys</a></h2>
+<p>Every key can be changed under <code>[keys]</code> in the
+<a href="configuration.html#key-bindings">configuration</a>.</p>
+<p>Most motions take a count first, such as <code>10j</code> or <code>42G</code>. With a tool in hand,
+the digits pick a colour instead, so counts don't work then.</p>
+<blockquote>
+<p>[!TIP]
+Press <kbd>:</kbd> to see nearly every action with its keys, and type to filter them.</p>
+</blockquote>
+<p>Some actions have more keys than shown here, such as the arrow keys,
+<kbd>PageUp</kbd>, <kbd>PageDown</kbd>, <kbd>Home</kbd> and <kbd>End</kbd>.
+<a href="https://github.com/araaha/yavcpdf/blob/main/src/default_config.toml"><code>src/default_config.toml</code></a>
+lists them all.</p>
+<h3 id="moving-around"><a class="header" href="#moving-around">Moving around</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Scroll</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>Scroll half a screen down / up</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>Space</kbd> / <kbd>Shift</kbd>+<kbd>Space</kbd></td><td>Scroll a screen down / up</td></tr>
+<tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td>Next / previous page</td></tr>
+<tr><td><kbd>g</kbd> <kbd>g</kbd> / <kbd>G</kbd></td><td>First page / end; <code>NG</code> goes to page N</td></tr>
+<tr><td><kbd>0</kbd>, <kbd>^</kbd> / <kbd>$</kbd> / <kbd>z</kbd> <kbd>z</kbd></td><td>Left edge / right edge / centre</td></tr>
+<tr><td><kbd>=</kbd>, <kbd>+</kbd> / <kbd>-</kbd></td><td>Zoom in / out</td></tr>
+<tr><td><kbd>W</kbd> / <kbd>H</kbd></td><td>Fit width / fit height</td></tr>
+<tr><td><kbd>Tab</kbd></td><td><a href="features.html#table-of-contents">Table of contents</a>: <kbd>j</kbd> <kbd>k</kbd> move, <kbd>/</kbd> filters, <kbd>Enter</kbd> goes</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>O</kbd> / <kbd>Alt</kbd>+<kbd>I</kbd></td><td>Jump back / forward; the last 100 places are kept per document</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>6</kbd> (<kbd>Ctrl</kbd>+<kbd>^</kbd>)</td><td>Switch to the <a href="features.html#opening-files">previous document</a>, and back</td></tr>
+</tbody></table>
+</div>
+<h3 id="searching"><a class="header" href="#searching">Searching</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>/</kbd> / <kbd>?</kbd></td><td>Search forward / backward</td></tr>
+<tr><td><kbd>n</kbd> / <kbd>N</kbd></td><td>Next / previous match</td></tr>
+<tr><td><kbd>s</kbd> <kbd>s</kbd> / <kbd>s</kbd> <kbd>g</kbd> / <kbd>s</kbd> <kbd>w</kbd> / <kbd>s</kbd> <kbd>a</kbd></td><td>Search the selected text on Google Scholar / Google / Wikipedia / arXiv (<a href="configuration.html#searching-the-web">configurable</a>)</td></tr>
+</tbody></table>
+</div>
+<h3 id="marks-bookmarks-and-portals"><a class="header" href="#marks-bookmarks-and-portals">Marks, bookmarks and portals</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>m</kbd> and a key</td><td>Set a mark</td></tr>
+<tr><td><kbd>'</kbd> or <kbd>`</kbd> and a key</td><td>Go to a mark</td></tr>
+<tr><td><kbd>'</kbd> <kbd>'</kbd></td><td>Jump back</td></tr>
+<tr><td><kbd>M</kbd></td><td>Name a bookmark here</td></tr>
+<tr><td><kbd>g</kbd> <kbd>b</kbd></td><td>List the bookmarks (see below)</td></tr>
+<tr><td><kbd>p</kbd> / <kbd>g</kbd> <kbd>p</kbd> / <kbd>d</kbd> <kbd>p</kbd> / <kbd>e</kbd> <kbd>p</kbd></td><td>Make, go to, delete or edit a <a href="features.html#portals">portal</a></td></tr>
+<tr><td><kbd>F12</kbd></td><td>Show or hide the portal window</td></tr>
+</tbody></table>
+</div>
+<p>In the bookmark list, <kbd>j</kbd> <kbd>k</kbd> move, <kbd>Enter</kbd>,
+<kbd>l</kbd> or a click jumps (<kbd>Alt</kbd>+<kbd>O</kbd> comes back),
+<kbd>/</kbd> filters, and <kbd>d</kbd> or <kbd>Delete</kbd> deletes.
+<kbd>Esc</kbd> clears the filter, then closes; <kbd>q</kbd> closes.</p>
+<h3 id="hints-references-and-links"><a class="header" href="#hints-references-and-links">Hints, references and links</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>f</kbd></td><td>Select text by <a href="features.html#hints">hint</a></td></tr>
+<tr><td><kbd>y</kbd></td><td>Copy the selection, with its lines joined and hyphenation undone (<code>view.copy_reflow = false</code> keeps the lines)</td></tr>
+<tr><td><kbd>F</kbd></td><td>Follow a link by hint; your notes and the PDF's comments are among the hints</td></tr>
+<tr><td><kbd>g</kbd> <kbd>d</kbd>, <kbd>Ctrl</kbd>+<kbd>]</kbd>, middle click</td><td><a href="features.html#smart-jump">Smart jump</a></td></tr>
+<tr><td><kbd>g</kbd> <kbd>o</kbd>, <kbd>Alt</kbd>+<kbd>C</kbd>, right click</td><td><a href="features.html#overview">Overview</a></td></tr>
+<tr><td><kbd>g</kbd> <kbd>r</kbd></td><td><a href="features.html#where-is-this-referred-to">Show what refers to</a> something on the page; <kbd>n</kbd> / <kbd>N</kbd> step through</td></tr>
+<tr><td><kbd>i</kbd></td><td>Fill in a <a href="features.html#forms">form field</a>, press a button, or sign a signature field</td></tr>
+</tbody></table>
+</div>
+<h3 id="visual-mode"><a class="header" href="#visual-mode">Visual mode</a></h3>
+<p><kbd>v</kbd> and <kbd>V</kbd> start <a href="features.html#visual-mode">visual mode</a>, by
+character or by line. These keys work only inside it, and are set under
+<code>[keys.visual]</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>h</kbd> <kbd>l</kbd> / <kbd>j</kbd> <kbd>k</kbd> (or the arrows)</td><td>One character along the reading order / one line up or down in the lane, on to the next lane or page at its end</td></tr>
+<tr><td><kbd>w</kbd> / <kbd>b</kbd> / <kbd>e</kbd></td><td>Next word / start of word / end of word; take a count, e.g. <kbd>3</kbd> <kbd>w</kbd></td></tr>
+<tr><td><kbd>0</kbd>, <kbd>^</kbd> / <kbd>$</kbd></td><td>First / last glyph of the line the caret is on</td></tr>
+<tr><td><kbd>f</kbd></td><td>Move the caret to a word by hint</td></tr>
+<tr><td><kbd>o</kbd></td><td>Move the caret to the other end</td></tr>
+<tr><td><kbd>H</kbd> / <kbd>U</kbd> / <kbd>S</kbd></td><td>Highlight / underline / strike through, and leave</td></tr>
+<tr><td><kbd>C</kbd></td><td><a href="features.html#comments">Comment</a> on the selection, and leave</td></tr>
+<tr><td><kbd>y</kbd></td><td>Copy and leave</td></tr>
+<tr><td><kbd>Y</kbd></td><td>Copy an <a href="features.html#copying-an-image">image</a> of the box round the selection, and leave</td></tr>
+<tr><td><kbd>v</kbd> / <kbd>V</kbd></td><td>Switch to character-wise (stream) / line-wise (whole lines inside the lane), or leave if already in it</td></tr>
+<tr><td><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Leave and clear the selection</td></tr>
+</tbody></table>
+</div>
+<h3 id="marking-a-region"><a class="header" href="#marking-a-region">Marking a region</a></h3>
+<p><kbd>r</kbd> marks a box on the current page and copies the text inside it. Two
+hint labels from the grid of the place keys pick its corners; these keys then
+work only while the box is marked, and are set under <code>[keys.region]</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>r</kbd></td><td>Show the grid, pick a label for one corner and another for the opposite one (<a href="features.html#marking-a-region">Marking a region</a>)</td></tr>
+<tr><td><kbd>h</kbd> <kbd>l</kbd> / <kbd>j</kbd> <kbd>k</kbd> (or the arrows)</td><td>Move the active corner left or right / down or up, by <code>hints.region_step</code> page points</td></tr>
+<tr><td><kbd>o</kbd></td><td>Make the other corner the active one</td></tr>
+<tr><td><kbd>y</kbd></td><td>Copy the text inside the box, as lines, and leave</td></tr>
+<tr><td><kbd>Y</kbd></td><td>Copy an <a href="features.html#copying-an-image">image</a> of the box, and leave</td></tr>
+<tr><td><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Leave, at any step, including while picking from the grid</td></tr>
+</tbody></table>
+</div>
+<h3 id="annotating"><a class="header" href="#annotating">Annotating</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>t</kbd> <kbd>h</kbd> / <kbd>t</kbd> <kbd>u</kbd> / <kbd>t</kbd> <kbd>s</kbd></td><td>Highlight / underline / strike-through tool</td></tr>
+<tr><td><kbd>t</kbd> <kbd>d</kbd> / <kbd>t</kbd> <kbd>e</kbd> / <kbd>t</kbd> <kbd>n</kbd></td><td>Draw / erase / sticky note tool</td></tr>
+<tr><td><kbd>t</kbd> <kbd>f</kbd></td><td>Fill &amp; sign tool</td></tr>
+<tr><td><kbd>t</kbd> <kbd>T</kbd> / <kbd>D</kbd> / <kbd>C</kbd> / <kbd>X</kbd> / <kbd>O</kbd> / <kbd>L</kbd> / <kbd>S</kbd></td><td>Fill &amp; sign: text, date, check, cross, dot, line, signature</td></tr>
+<tr><td><kbd>t</kbd> <kbd>t</kbd></td><td>Show or hide the hotbar; the tool stays in hand</td></tr>
+<tr><td><kbd>1</kbd>–<kbd>5</kbd>, <kbd>[</kbd> <kbd>]</kbd></td><td>With a tool: colour; thinner / thicker (fill &amp; sign: smaller / larger, up to what fits the page)</td></tr>
+<tr><td><kbd>g</kbd> <kbd>h</kbd> / <kbd>g</kbd> <kbd>u</kbd> / <kbd>g</kbd> <kbd>s</kbd></td><td>Highlight / underline / strike through the selection, without a tool</td></tr>
+<tr><td><kbd>g</kbd> <kbd>c</kbd></td><td><a href="features.html#comments">Comment</a> on the selection: on the mark under it, else on a new highlight</td></tr>
+<tr><td><kbd>a</kbd> <kbd>n</kbd> / <kbd>t</kbd> / <kbd>d</kbd> / <kbd>c</kbd> / <kbd>x</kbd> / <kbd>o</kbd> / <kbd>l</kbd> / <kbd>s</kbd></td><td><a href="features.html#fill--sign">Place</a> a note, text, date, check, cross, dot, line or signature from the keyboard</td></tr>
+<tr><td><kbd>g</kbd> <kbd>a</kbd></td><td><a href="features.html#the-list">List your annotations</a></td></tr>
+<tr><td><kbd>e</kbd> <kbd>a</kbd></td><td><a href="features.html#editing-annotations">Edit an annotation</a> by hint</td></tr>
+<tr><td><kbd>d</kbd> <kbd>a</kbd></td><td>Delete an annotation by hint</td></tr>
+<tr><td><kbd>u</kbd> / <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Undo / redo; the last 100 steps are kept per document (<code>undo_history</code>)</td></tr>
+<tr><td><kbd>P</kbd> <kbd>p</kbd> / <kbd>P</kbd> <kbd>u</kbd></td><td>Write a copy <a href="features.html#protecting-a-copy-with-a-password">with a password</a>, or without one</td></tr>
+</tbody></table>
+</div>
+<h3 id="view"><a class="header" href="#view">View</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>T</kbd> / <kbd>S</kbd></td><td>Next <a href="configuration.html#themes">theme</a> / swap between the two in <code>theme_pair</code></td></tr>
+<tr><td><kbd>&gt;</kbd> / <kbd>&lt;</kbd></td><td>Rotate the pages clockwise / counter-clockwise; kept per document</td></tr>
+<tr><td><kbd>D</kbd> / <kbd>g</kbd> <kbd>D</kbd></td><td>Pages side by side / with the first page alone, like a book; kept per document</td></tr>
+<tr><td><kbd>g</kbd> <kbd>l</kbd> / <kbd>g</kbd> <kbd>i</kbd></td><td>Tint the links / the form fields</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Alt</kbd>+<kbd>F</kbd></td><td>Show or hide the status line / fullscreen</td></tr>
+<tr><td>(no key)</td><td><code>toggle_recolor</code>: recolour the pages in the theme's colours, or not; also <code>:recolor</code></td></tr>
+<tr><td><kbd>F5</kbd></td><td><a href="features.html#presentation-mode">Presentation mode</a></td></tr>
+</tbody></table>
+</div>
+<h3 id="everything-else"><a class="header" href="#everything-else">Everything else</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Open a file with the file chooser</td></tr>
+<tr><td><kbd>R</kbd></td><td>Reload</td></tr>
+<tr><td><kbd>:</kbd></td><td>Command menu</td></tr>
+<tr><td><kbd>q</kbd>, <kbd>Z</kbd> <kbd>Q</kbd>, <kbd>Z</kbd> <kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Quit</td></tr>
+<tr><td><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Cancel (see below)</td></tr>
+</tbody></table>
+</div>
+<p><kbd>Esc</kbd> closes whatever is open: a bar, hints, the contents or a panel.
+With nothing open, it takes back the last thing you started: typed keys, the
+overview, a jump, a portal, the selection, a tool or a search. Its action is
+called <code>cancel</code>.</p>
+<h2 id="commands-and-the--menu"><a class="header" href="#commands-and-the--menu">Commands and the <code>:</code> menu</a></h2>
+<p><kbd>:</kbd> opens a menu of every command and nearly every action, each with
+its keys on the right. Type to filter it.</p>
+<blockquote>
+<p>[!TIP]
+Letters in order are enough: <code>tgl</code> finds <code>toggle_links</code>. Press <kbd>Tab</kbd>
+to choose it, then <kbd>Enter</kbd> to run it.</p>
+</blockquote>
+<h3 id="commands"><a class="header" href="#commands">Commands</a></h3>
+<p><strong>Moving and opening</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:N</code></td><td>Go to page N</td></tr>
+<tr><td><code>:label LABEL</code></td><td>Go to the next page printed with that label, such as <code>xii</code> or <code>A-3</code>. With no label, show this page's label</td></tr>
+<tr><td><code>:offset N</code></td><td>Label the pages from N pages before page 1: the first N are <code>i</code>, <code>ii</code>, <code>iii</code>..., the next is <code>1</code>. Kept for the document; <code>:offset 0</code> goes back to the PDF's own labels. With no number, show the offset</td></tr>
+<tr><td><code>:e FILE</code>, <code>:edit FILE</code>, <code>:open [FILE]</code></td><td>Open a file; <code>:open</code> alone shows the file chooser</td></tr>
+<tr><td><code>:recent</code></td><td>List the recent files</td></tr>
+<tr><td><code>:reload</code></td><td>Reload the document</td></tr>
+<tr><td><code>:toc</code></td><td>Open the table of contents</td></tr>
+</tbody></table>
+</div>
+<p><strong>Marks and bookmarks</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:marks</code></td><td>List the marks, and count the bookmarks</td></tr>
+<tr><td><code>:bookmark NAME</code>, <code>:bm NAME</code></td><td>Bookmark this place; an existing name moves here</td></tr>
+<tr><td><code>:bookmarks</code></td><td>List the bookmarks, as <kbd>g</kbd> <kbd>b</kbd> does</td></tr>
+</tbody></table>
+</div>
+<p><strong>View</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:zoom PERCENT</code></td><td>Set the zoom</td></tr>
+<tr><td><code>:theme NAME</code></td><td>Switch theme; an unknown name lists them</td></tr>
+<tr><td><code>:swap-theme</code></td><td>Swap between the two themes in <code>theme_pair</code></td></tr>
+<tr><td><code>:recolor [on|off]</code></td><td>Recolour the pages in the theme's colours, or not; not saved</td></tr>
+<tr><td><code>:rotate [90|180|270|0|cw|ccw]</code></td><td>Rotate the pages; alone, a quarter turn clockwise. The PDF itself is never changed</td></tr>
+<tr><td><code>:twopage [on|off]</code></td><td>Show pages in pairs, or one at a time</td></tr>
+<tr><td><code>:cover [on|off]</code></td><td>In pairs, keep the first page alone, like a book cover</td></tr>
+<tr><td><code>:hotbar</code></td><td>Show or hide the hotbar</td></tr>
+<tr><td><code>:noh</code>, <code>:nohlsearch</code></td><td>Clear the search highlight</td></tr>
+<tr><td><code>:present</code></td><td>Start or leave presentation mode</td></tr>
+</tbody></table>
+</div>
+<p><strong>Annotations, forms and copies</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:annotations</code></td><td>List your annotations, as <kbd>g</kbd> <kbd>a</kbd> does</td></tr>
+<tr><td><code>:sign</code></td><td>Draw a new signature</td></tr>
+<tr><td><code>:clearform</code></td><td>Clear everything filled into the form (undo brings it back)</td></tr>
+<tr><td><code>:export [FILE]</code></td><td>Write a copy with your annotations and form values</td></tr>
+<tr><td><code>:export-notes [FILE]</code></td><td>Write your highlights and notes to a Markdown file</td></tr>
+<tr><td><code>:protect [FILE]</code></td><td>Write a copy with a password</td></tr>
+<tr><td><code>:unprotect [FILE]</code></td><td>Write a copy without its password</td></tr>
+</tbody></table>
+</div>
+<p>Add <code>!</code> (<code>:export!</code>, <code>:protect!</code>, …) to replace an existing file. See
+<a href="features.html#exporting-annotations-and-forms">Exporting</a> and
+<a href="features.html#protecting-a-copy-with-a-password">Protecting a copy</a>.</p>
+<p><strong>Information and quitting</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:info</code></td><td>Show the document's properties (see below)</td></tr>
+<tr><td><code>:messages</code></td><td>Show this session's <a href="features.html#messages">messages</a></td></tr>
+<tr><td><code>:w</code>, <code>:write</code></td><td>Save your position, marks, bookmarks, history, portals and annotations now</td></tr>
+<tr><td><code>:q</code>, <code>:quit</code>, <code>:q!</code>, <code>:wq</code>, <code>:x</code></td><td>Quit</td></tr>
+</tbody></table>
+</div>
+<p>Any action can also be run by name, such as <code>:zoom_in</code>, and <code>:zoom_in 3</code> gives
+it a count.</p>
+<h3 id="the-info-panel"><a class="header" href="#the-info-panel">The <code>:info</code> panel</a></h3>
+<p><code>:info</code> shows the file and its size, the page count, the current page's size
+(with its paper name, such as A4, when it's close to one), the PDF version, the
+title, author, subject, keywords, creator, producer and dates. It also says
+whether the PDF is encrypted, and has a form, an outline, digital signatures or
+tags. Empty rows are left out.</p>
+<ul>
+<li><kbd>j</kbd> <kbd>k</kbd>, the arrows, or <kbd>Ctrl</kbd>+<kbd>N</kbd>
+<kbd>Ctrl</kbd>+<kbd>P</kbd> move the highlight. <kbd>g</kbd> and
+<kbd>G</kbd> go to the first and last row.</li>
+<li><kbd>y</kbd> copies the highlighted value in full and keeps the panel open.</li>
+<li><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>q</kbd> or a click outside
+closes it.</li>
+</ul>
+<p><code>:messages</code> works the same way, with the time as each row's name.</p>
+<h3 id="using-the-menu"><a class="header" href="#using-the-menu">Using the menu</a></h3>
+<ul>
+<li><strong>Choosing.</strong> <kbd>Up</kbd> <kbd>Down</kbd>, <kbd>Ctrl</kbd>+<kbd>N</kbd>
+<kbd>Ctrl</kbd>+<kbd>P</kbd> and <kbd>Tab</kbd> <kbd>Shift</kbd>+<kbd>Tab</kbd>
+choose an entry and put it in the field, so the field always shows what
+<kbd>Enter</kbd> will run. A click on an entry runs it.</li>
+<li><strong>Paging.</strong> <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> (or
+<kbd>PageDown</kbd> and <kbd>PageUp</kbd>) move by half a page of entries.</li>
+<li><strong>What runs.</strong> <kbd>Enter</kbd> runs the highlighted entry, or what you typed
+if nothing is highlighted.</li>
+<li><strong>Automatic choice.</strong> When what you typed matches only one command, it's
+highlighted for you. Commands that quit, export or protect, and the
+<code>delete_*</code> actions, are never picked this way: type them in full.</li>
+<li><strong>Arguments.</strong> After a command and a space, the menu lists its arguments:
+theme names, folders and PDFs for <code>:e</code> and <code>:open</code>, and files for <code>:export</code>.
+<kbd>Tab</kbd> completes what they have in common. Choosing a folder goes
+into it.</li>
+<li><strong>Count.</strong> When not everything fits, a count such as <code>3/85</code> shows.</li>
+</ul>
+<p>The menu's own keys (the arrows, <kbd>Ctrl</kbd>+<kbd>N</kbd>,
+<kbd>Ctrl</kbd>+<kbd>P</kbd>, <kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd>,
+<kbd>Ctrl</kbd>+<kbd>U</kbd>, <kbd>PageDown</kbd>, <kbd>PageUp</kbd>) can't be
+rebound.</p>
+<h2 id="editing-text"><a class="header" href="#editing-text">Editing text</a></h2>
+<p>Wherever you type (the <kbd>/</kbd>, <kbd>?</kbd> and <kbd>:</kbd> bars, notes,
+filters and the password field), these keys edit the text:</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Move the cursor</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>←</kbd> <kbd>Ctrl</kbd>+<kbd>→</kbd>, <kbd>Alt</kbd>+<kbd>B</kbd> <kbd>Alt</kbd>+<kbd>F</kbd></td><td>Move by word</td></tr>
+<tr><td><kbd>Home</kbd> <kbd>End</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> <kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Move to the start / end</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Backspace</kbd>, <kbd>Ctrl</kbd>+<kbd>Delete</kbd></td><td>Erase a word back / forward</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Erase back to the last space</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>U</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Erase to the start / end</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Clear the <a href="features.html#password-protected-pdfs">password</a> field</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd> / <kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>In the search bars, recall an older / newer search</td></tr>
+</tbody></table>
+</div>
+<p>They can be rebound under <code>[keys.edit]</code>.</p>
+<p><strong>Search history.</strong> Your last 100 searches are remembered, without repeats.
+<kbd>Ctrl</kbd>+<kbd>P</kbd> steps back through them and
+<kbd>Ctrl</kbd>+<kbd>N</kbd> forward. As in Vim, if you've typed something
+first, only searches that start with it are shown.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="tour-look.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="features.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="tour-look.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="features.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

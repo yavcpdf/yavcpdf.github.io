@@ -1,0 +1,423 @@
+<!DOCTYPE HTML>
+<html lang="en" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Configuration - yavcpdf</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A minimal, keyboard-driven PDF viewer">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="docs/theme/video.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">yavcpdf</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/araaha/yavcpdf" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+                        <a href="https://github.com/araaha/yavcpdf/edit/main/docs/configuration.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="configuration"><a class="header" href="#configuration">Configuration</a></h1>
+<p>Part of the <a href="README.html">yavcpdf</a> documentation.</p>
+<p>yavcpdf reads <code>config.toml</code> from its config folder: <code>~/.config/yavcpdf/</code> on
+Linux (other systems are in the
+<a href="installation.html#settings-folders-and-fonts-on-each-system">Settings folders table</a>).
+Changes apply as soon as you save; there's no need to restart.</p>
+<p>Put only what you want to change in it. Every setting and its default is in
+<a href="https://github.com/araaha/yavcpdf/blob/main/src/default_config.toml"><code>src/default_config.toml</code></a>.
+The packages also install that file: as <code>/usr/share/doc/yavcpdf/config.toml</code>
+from the AUR, and as <code>share/doc/yavcpdf/config.toml</code> from Nix
+(<code>~/.nix-profile/share/doc/yavcpdf/config.toml</code> with <code>nix profile</code>).</p>
+<p>A short example:</p>
+<pre><code class="language-toml">view.border = 2.0         # width of every interface outline, 0 to 8
+
+[themes.dark]
+background = "#000000"    # around and between the pages
+link = "#0000ff55"        # links to places in the document
+
+[keys]
+quit = ["q"]              # ZQ, ZZ and Ctrl-W no longer quit
+</code></pre>
+<h2 id="common-settings"><a class="header" href="#common-settings">Common settings</a></h2>
+<p><strong><code>view.border</code></strong> is the width of every outline in the interface, from 0 to 8.</p>
+<p><strong><code>undo_history</code></strong> (default 100) is how many undo steps, and as many redo steps,
+are kept for each document between sessions. Within a session, undo has no
+limit. With 0, the history is forgotten when you close the document.</p>
+<p><strong><code>view.jump_position</code></strong> (default 50) is where a jump puts its target: a
+percentage of the window's height, from the bottom (0) to the top (100). At 50
+the target is in the middle. The overview uses the same setting.</p>
+<p>Links to the top of a page, common for chapters in LaTeX documents, show that
+page's top at this height, so at 50 the end of the previous page fills the
+upper half. Set 100 to put targets at the top of the window instead.</p>
+<p><strong><code>overview.zoom</code></strong> (default <code>"view"</code>) is how the overview is zoomed.</p>
+<ul>
+<li><code>"view"</code> uses the main view's zoom, follows it as it changes, and keeps its
+sideways position.</li>
+<li>A number from 0.25 to 4 is how much of the overview's width the page fills: 1
+fits the width, 2 zooms in twice as much, 0.5 shows twice as much around the
+place. The page is centred, and above 1 its sides are cut off.</li>
+</ul>
+<p><strong><code>view.image_dpi</code></strong> (default 600, from 36 to 1200) is the resolution of the
+image <kbd>Y</kbd> copies of a <a href="features.html#copying-an-image">region or a selection</a>.
+It is lowered for a box that would have over 8 million pixels or over 4096 on a
+side. The keys are <code>yank_image</code> under <code>[keys.region]</code> and <code>[keys.visual]</code>.</p>
+<p><strong><code>view.note_icon_size</code></strong> (default 20, from 4 to 72) is the size, in page
+points, of the icons of sticky notes and <a href="features.html#comments">comments</a>. It
+applies to the notes you already have, and to the ones <code>:export</code> writes. A note
+near the edge of the page is moved in so that it shows whole.</p>
+<p><strong><code>view.caret</code></strong> is the shape of the visual-mode caret: <code>"bar"</code> (default), a
+line at the edge of the character; <code>"block"</code>, which fills the character; or
+<code>"outline"</code>, its box.</p>
+<p><strong><code>view.follow_centred</code></strong> (default false) keeps what you're moving vertically
+centred in the window. That covers visual mode, search, editing an annotation,
+the place preview and the active corner of a region. When it's off, the view
+scrolls only when what you're moving would leave the screen. Either way, moving
+or resizing an annotation with the mouse doesn't re-centre the view.</p>
+<p><strong><code>view.two_page</code></strong> (default false) shows the pages side by side.
+<strong><code>view.cover_alone</code></strong> (default true) then keeps the first page alone on the
+right, as in a printed book.</p>
+<h2 id="searching-the-web"><a class="header" href="#searching-the-web">Searching the web</a></h2>
+<p>Select some text (with <kbd>f</kbd>, say) and press <kbd>s</kbd> <kbd>s</kbd>
+to search for it on Google Scholar in your browser. The selection stays, so you
+can search it somewhere else too.</p>
+<p>The sites are under <code>[web_search]</code>:</p>
+<pre><code class="language-toml">[web_search]
+scholar = { keys = "ss", url = "https://scholar.google.com/scholar?q={}" }
+</code></pre>
+<p>Each site has:</p>
+<ul>
+<li><code>keys</code>, written as in <a href="#key-bindings">Key bindings</a>.</li>
+<li><code>url</code>, an <code>http://</code> or <code>https://</code> address. Every <code>{}</code> in it is replaced by
+the selected text.</li>
+</ul>
+<p>Your settings merge with the defaults, so you can change just a site's keys
+(<code>scholar = { keys = "sx" }</code>) or just its <code>url</code>. To add a site, give it a new
+name. To turn a default site off, set <code>keys = ""</code>.</p>
+<p>A <code>url</code> without <code>{}</code> or with another scheme stops the config from loading. Keys
+that another action or an earlier site already uses are reported and skipped.</p>
+<h2 id="key-bindings"><a class="header" href="#key-bindings">Key bindings</a></h2>
+<p>Keys are written as in Vim: <code>j</code>, <code>gg</code>, <code>&lt;C-f&gt;</code>, <code>&lt;A-o&gt;</code>, <code>&lt;S-space&gt;</code> or
+<code>&lt;esc&gt;</code>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+A list under <code>[keys]</code> <strong>replaces</strong> all of that action's default keys.</p>
+</blockquote>
+<pre><code class="language-toml">[keys]
+quit = ["q"]
+
+[keys.visual]
+left = ["h", "&lt;left&gt;"]
+enter = ["v"]
+</code></pre>
+<h3 id="keys-for-each-mode"><a class="header" href="#keys-for-each-mode">Keys for each mode</a></h3>
+<p>The keys that only work in one mode have a table of their own:</p>
+<div class="table-wrapper"><table><thead><tr><th>Table</th><th>Works</th></tr></thead><tbody>
+<tr><td><code>[keys.visual]</code></td><td>In <a href="features.html#visual-mode">visual mode</a>; <code>enter</code> starts it</td></tr>
+<tr><td><code>[keys.region]</code></td><td>While a <a href="features.html#marking-a-region">region is marked</a>; <code>enter</code> starts it</td></tr>
+<tr><td><code>[keys.annotation]</code></td><td>While <a href="features.html#editing-annotations">editing an annotation</a></td></tr>
+<tr><td><code>[keys.place]</code></td><td>While <a href="features.html#fill--sign">placing an item</a> from the keyboard</td></tr>
+<tr><td><code>[keys.edit]</code></td><td>Where you <a href="keys.html#editing-text">type text</a></td></tr>
+<tr><td><code>[keys.fill]</code>, <code>[keys.tool]</code></td><td>With the fill &amp; sign tool, and with the other tools</td></tr>
+<tr><td><code>[keys.overview]</code></td><td>In the overview; <code>open</code> opens it</td></tr>
+</tbody></table>
+</div>
+<p>Because these keys only work in their mode, they can reuse keys that mean
+something else in normal mode.</p>
+<p>In the <code>:</code> menu, an action from a table is called <code>table_name</code>: <code>highlight</code> under
+<code>[keys.tool]</code> is <code>:tool_highlight</code>. The exceptions are <code>[keys.visual] enter</code>,
+which is <code>:visual</code>, <code>[keys.region] enter</code>, which is <code>:region</code>, and <code>[keys.overview] open</code>, which is <code>:overview</code>.</p>
+<p>A few things to know:</p>
+<ul>
+<li><kbd>Esc</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd> are the <code>cancel</code> action.</li>
+<li>A key that types a character can't be used under <code>[keys.edit]</code>.</li>
+<li>In visual mode, while editing an annotation and under <code>[keys.region]</code>, keys are
+read one at a time, so only single-key bindings work there.</li>
+<li>In the <a href="keys.html#the-info-panel"><code>:info</code></a> panel, <code>yank</code> copies, and the
+closing keys always work first. With <code>yank = ["gy"]</code>, <kbd>g</kbd> waits for
+the <kbd>y</kbd> and no longer goes to the first row.</li>
+</ul>
+<h2 id="themes"><a class="header" href="#themes">Themes</a></h2>
+<p>All the colours come from the theme. These ship built in:</p>
+<ul>
+<li><code>dark</code> and <code>light</code></li>
+<li><code>gruvbox_dark</code> and <code>gruvbox_light</code></li>
+<li><code>nord</code></li>
+<li><code>catppuccin_mocha</code> and <code>catppuccin_latte</code></li>
+</ul>
+<p><code>theme</code> names the one in use. <kbd>T</kbd> cycles through them, and
+<code>:theme NAME</code> picks one. <kbd>S</kbd> (or <code>:swap-theme</code>) switches between the
+two in <code>theme_pair</code>, which is <code>["dark", "light"]</code> by default.</p>
+<p>Some of the colours a theme sets:</p>
+<ul>
+<li><code>background</code> shows around and between the pages, and <code>page</code> is the paper.</li>
+<li><code>recolor = false</code> shows the document in its own colours.</li>
+<li><code>hint_key1</code> is the key of a hint to press next, and <code>hint_key2</code> the keys
+after it. Each is a table, such as
+<code>hint_key1 = { background = "#fabd2f", text = "#242424" }</code>.</li>
+<li><code>caret</code> is the visual-mode caret. It's optional: without it, the caret is
+the page's text colour, and a block caret is see-through so the letter under
+it stays readable.</li>
+<li><code>overview_band</code> (<code>#RRGGBBAA</code>, optional) marks the place in the overview.</li>
+</ul>
+<p><strong>Recolouring on the fly.</strong> <code>:recolor [on|off]</code> (or the <code>toggle_recolor</code> action)
+overrides the theme's <code>recolor</code> until you toggle it again, even across theme
+changes. It isn't saved. It has no key by default; bind one with, for example,
+<code>toggle_recolor = ["gR"]</code>.</p>
+<p><strong>Old themes.</strong> Before 0.12, the hint colours were four separate keys
+(<code>hint_key1_background</code>, <code>hint_key1_text</code>, …). A theme that still uses them
+fails to load, with an error naming the old key.</p>
+<h2 id="the-status-bar"><a class="header" href="#the-status-bar">The status bar</a></h2>
+<p>The status bar is a row of coloured blocks. <code>[[statusbar.left]]</code> and
+<code>[[statusbar.right]]</code> list them, drawn in order from each edge. Each block has:</p>
+<ul>
+<li><strong><code>text</code></strong>: what to show, with fields in braces: <code>{page}</code> <code>{pages}</code>
+<code>{label}</code> <code>{percent}</code> <code>{zoom}</code> <code>{chapter}</code> <code>{title}</code> <code>{file}</code> <code>{mode}</code>
+<code>{pending}</code> <code>{search}</code> <code>{selection}</code> <code>{message}</code>. A block whose fields are all
+empty isn't shown.</li>
+<li><strong><code>style</code></strong> (default <code>"auto"</code>): which of the theme's roles gives the block its
+colours. See below.</li>
+<li><strong><code>invert</code></strong> (default <code>false</code>): swaps the block's background and text colours.</li>
+<li><strong><code>priority</code></strong> (default 0): when the window is too narrow, the lowest-priority
+blocks are dropped first. Blocks are never cut short. The mode has 100 and the
+page 90 by default, so they stay longest.</li>
+</ul>
+<p>A few fields need explaining. <code>{mode}</code> is the mode's name in capitals, such as
+<code>VISUAL</code>, or <code>NORMAL</code>. <code>{search}</code> is only the match counter, such as <code>3/41</code>.</p>
+<p><strong>Styles.</strong> With <code>"auto"</code>, the block takes its colours from its first field
+that has a role: <code>{mode}</code> uses the current mode's role, and <code>{message}</code> uses
+<code>info</code>, <code>warn</code> or <code>error</code>. A block with neither is neutral. <code>"mode"</code> always uses
+the current mode's role, so <code>{ text = "{file}", style = "mode" }</code> changes
+colour with the mode.</p>
+<p>You can also invent a style, such as <code>"file"</code>, and give it colours in the theme
+with <code>roles.file = { background = "...", text = "..." }</code>.</p>
+<p><strong>Roles.</strong> The built-in roles are <code>mode_normal</code>, <code>mode_visual</code>, <code>mode_hint</code>,
+<code>mode_place</code>, <code>mode_edit</code>, <code>mode_tool</code>, <code>info</code>, <code>warn</code> and <code>error</code>. A theme sets
+them under <code>[themes.NAME.roles]</code>, such as
+<code>warn = { background = "#fabd2f", text = "#242424" }</code>. A role it leaves out is
+worked out from its other colours.</p>
+<p>Setting <code>left</code> or <code>right</code> replaces the whole list. Before 0.11 they were
+strings; a config that still uses that form fails to load, with an error naming
+<code>[[statusbar.left]]</code>.</p>
+<h2 id="what-is-stored-where"><a class="header" href="#what-is-stored-where">What is stored where</a></h2>
+<p>yavcpdf never changes the PDF. What it remembers for each document is kept in
+<code>{hash}.json</code> in the data folder: <code>~/.local/share/yavcpdf/</code> on Linux (other
+systems are in the
+<a href="installation.html#settings-folders-and-fonts-on-each-system">Settings folders table</a>).</p>
+<p>That includes your position, marks, bookmarks, jump history, rotation,
+two-page layout, portals, annotations, form values, and the undo and redo
+history. Other viewers don't see any of it until you <a href="features.html#exporting-annotations-and-forms"><code>:export</code></a>.</p>
+<p>A file keeps its data when it's moved, and when it's rebuilt at the same path.</p>
+<p>Your searches are shared by all documents, in <code>search_history</code> in the same
+folder, readable only by you. Delete the file to forget them.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="features.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="features.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,1516 @@
+<!DOCTYPE HTML>
+<html lang="en" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>yavcpdf</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A minimal, keyboard-driven PDF viewer">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="docs/theme/video.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">yavcpdf</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/araaha/yavcpdf" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="yavcpdf"><a class="header" href="#yavcpdf">yavcpdf</a></h1>
+<p>A minimal, keyboard-driven PDF viewer for Linux, Windows and macOS.</p>
+<p>yavcpdf is a PDF viewer you drive from the keyboard. The whole window is the
+document, with a status line at the bottom. It uses PdfCraft's render engine,
+and its annotation and form writers for <code>:export</code>.</p>
+<p><video src="media/0-hero.mp4" controls muted playsinline preload="metadata"></video></p>
+<h2 id="highlights"><a class="header" href="#highlights">Highlights</a></h2>
+<ul>
+<li><strong>Vim-like</strong> Keys such as <code>j</code>, <code>gg</code> and <code>G</code>, counts like <code>10j</code> and <code>42G</code>,
+<code>/</code> search, marks, and every binding rebindable in a TOML file</li>
+<li><strong>Every command in reach</strong> <code>:</code> opens a menu of the commands and of nearly
+every action, each with its keys on the right, filtered as you type</li>
+<li><strong>Hints</strong> Select words, follow links and delete or edit annotations by typing a label</li>
+<li><strong>Smart jump and overview</strong> Go to, or peek at, the figure, table, equation,
+section or citation a reference names, even where the PDF made no link</li>
+<li><strong>Portals</strong> Mark a place, go to another and come back</li>
+<li><strong>Annotations</strong> Highlight, underline, strike through, draw, sticky notes, and fill &amp; sign are kept
+beside the PDF and written into a copy on demand</li>
+<li><strong>Forms</strong> Fill in the text fields, check boxes, radio buttons and drop-downs
+of a PDF form by hint or click, and write the answers into a copy on demand</li>
+<li><strong>Live reload</strong> The PDF reloads when the file changes, and so does the
+configuration</li>
+</ul>
+<h2 id="where-to-go-next"><a class="header" href="#where-to-go-next">Where to go next</a></h2>
+<ul>
+<li><a href="installation.html">Installation</a> and <a href="usage.html">Usage</a> to get started</li>
+<li>The <strong>Tour</strong>, a short video of each part of the viewer</li>
+<li>The reference: <a href="keys.html">Keys and commands</a>, <a href="features.html">Features</a> and
+<a href="configuration.html">Configuration</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="installation"><a class="header" href="#installation">Installation</a></h1>
+<p>yavcpdf is built for Linux x86_64 (X11 and Wayland), Windows x86_64, and a
+universal macOS app.</p>
+<h2 id="package-managers"><a class="header" href="#package-managers">Package managers</a></h2>
+<h3 id="arch-linux-aur"><a class="header" href="#arch-linux-aur">Arch Linux (AUR)</a></h3>
+<p><code>yavcpdf</code> builds it from source, and <code>yavcpdf-bin</code> installs the release
+binary. Use your AUR helper:</p>
+<pre><code class="language-sh">yay -S yavcpdf        # or: paru -S yavcpdf
+</code></pre>
+<blockquote>
+<p>The two packages conflict with each other. Both install <code>/usr/bin/yavcpdf</code>,
+<code>yavcpdf.desktop</code>, the reference configuration at
+<code>/usr/share/doc/yavcpdf/config.toml</code>, and this documentation in
+<code>/usr/share/doc/yavcpdf/</code>.</p>
+</blockquote>
+<h3 id="nix"><a class="header" href="#nix">Nix</a></h3>
+<p>The repository is a flake that builds yavcpdf from source for x86_64 and
+aarch64 Linux. Try it without installing:</p>
+<pre><code class="language-sh">nix run github:araaha/yavcpdf -- file.pdf
+</code></pre>
+<p>Install it into your profile:</p>
+<pre><code class="language-sh">nix profile install github:araaha/yavcpdf
+</code></pre>
+<p>On NixOS or with Home Manager, add the flake as an input and use its package
+(or <code>overlays.default</code>, which adds <code>pkgs.yavcpdf</code>):</p>
+<pre><code class="language-nix">{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    yavcpdf.url = "github:araaha/yavcpdf";
+    yavcpdf.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  outputs = { nixpkgs, yavcpdf, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ({ pkgs, ... }: {
+          environment.systemPackages = [ yavcpdf.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+        })
+      ];
+    };
+  };
+}
+</code></pre>
+<p>For Home Manager, put the same package in <code>home.packages</code>. Releases after
+0.7.0 include the flake: append a tag, as in <code>github:araaha/yavcpdf/vX.Y.Z</code>,
+to pin one.</p>
+<p>The package installs <code>yavcpdf.desktop</code>, the icon, the reference
+configuration at <code>share/doc/yavcpdf/config.toml</code>, and this documentation in
+<code>share/doc/yavcpdf/</code>. The binary is wrapped so it
+finds the OpenGL, Wayland, X11, xkbcommon and dbus libraries it loads at run
+time, and <code>fc-match</code> and <code>xdg-open</code>. The file chooser still needs
+<code>xdg-desktop-portal</code> with a backend, which NixOS sets up with
+<code>xdg.portal.enable</code>.</p>
+<p>On other distributions, the OpenGL from Nix can't find your system's GPU
+drivers, which NixOS keeps in <code>/run/opengl-driver</code>, and yavcpdf stops with
+"Found no glutin configs". Start it through
+<a href="https://github.com/nix-community/nixGL">nixGL</a>:</p>
+<pre><code class="language-sh">nix run --impure github:nix-community/nixGL -- yavcpdf file.pdf
+</code></pre>
+<p>or install yavcpdf another way on those systems.</p>
+<p><code>nix develop</code> opens a shell with Rust, clippy, rustfmt and rust-analyzer, in
+which <code>cargo run</code> works.</p>
+<h2 id="other-methods"><a class="header" href="#other-methods">Other methods</a></h2>
+<h3 id="binary-releases"><a class="header" href="#binary-releases">Binary releases</a></h3>
+<p>Download <code>yavcpdf-vX.Y.Z-x86_64-linux.tar.gz</code> from the
+<a href="https://github.com/araaha/yavcpdf/releases">releases page</a>, together with its
+<code>.sha256</code> file. Each archive contains the <code>yavcpdf</code> binary, <code>yavcpdf.desktop</code>,
+<code>README.md</code>, the <code>docs/</code> folder, the reference configuration <code>config.toml</code>, <code>LICENSE-MIT</code>,
+<code>LICENSE-APACHE</code>, <code>NOTICE</code>, <code>ATTRIBUTION.md</code> and the <code>licenses/</code> directory.
+The binary is built on Ubuntu 22.04, so it runs on systems with that glibc
+(2.35) or newer.</p>
+<p>At run time it needs OpenGL/EGL drivers, Wayland or X11 libraries (libwayland,
+libX11, libXcursor, libXi, libXrender, libxkbcommon and libxkbcommon-x11), dbus
+and fontconfig (<code>fc-match</code>). Optional: <code>xdg-desktop-portal</code> with a backend for
+the file chooser, and <code>xdg-utils</code> (<code>xdg-open</code>) for links.</p>
+<h3 id="windows"><a class="header" href="#windows">Windows</a></h3>
+<p>Download <code>yavcpdf-vX.Y.Z-x86_64-windows.zip</code> and its <code>.sha256</code> file from the
+<a href="https://github.com/araaha/yavcpdf/releases">releases page</a>. Unzip it anywhere
+and run <code>yavcpdf.exe</code>.</p>
+<ul>
+<li><strong>SmartScreen</strong> may warn you, because the program isn't signed. Choose "More
+info", then "Run anyway".</li>
+<li><strong>With no file</strong>, it opens the last document, or a blank page if there is
+none. <code>:open</code> or <code>:e</code> opens a file from there.</li>
+<li><strong>To make it your PDF viewer</strong>, right-click a PDF, choose <strong>Open with → Choose
+another app</strong>, pick <code>yavcpdf.exe</code> and tick "Always use this app".</li>
+</ul>
+<p>Links open in your default browser.</p>
+<h3 id="macos"><a class="header" href="#macos">macOS</a></h3>
+<p>Download <code>yavcpdf-vX.Y.Z-universal-macos.zip</code> (one build for Apple silicon and
+Intel) from the <a href="https://github.com/araaha/yavcpdf/releases">releases page</a>,
+together with its <code>.sha256</code> file. Unzip it and move <code>yavcpdf.app</code> to
+<code>/Applications</code>. The app is ad-hoc signed but not notarized, so Gatekeeper
+blocks the first launch: open System Settings → Privacy &amp; Security and click
+"Open Anyway", or run</p>
+<pre><code class="language-sh">xattr -dr com.apple.quarantine /Applications/yavcpdf.app
+</code></pre>
+<p>Run it from Terminal with a file:</p>
+<pre><code class="language-sh">/Applications/yavcpdf.app/Contents/MacOS/yavcpdf file.pdf
+open -a yavcpdf --args /absolute/path/to/file.pdf
+</code></pre>
+<p>Use an absolute path with <code>open</code>: LaunchServices starts the app with <code>/</code> as its
+working directory.</p>
+<p>Double-clicking a PDF in Finder and "Open With" do not open files in yavcpdf
+yet, so run it from Terminal with a file, or launch the app on its own, which
+opens the last document, or a blank page if there is none, where <code>:open</code> or <code>:e</code> open a file.</p>
+<h3 id="settings-folders-and-fonts-on-each-system"><a class="header" href="#settings-folders-and-fonts-on-each-system">Settings folders and fonts on each system</a></h3>
+<p><code>config.toml</code> and the per-document data (annotations, signature) live in:</p>
+<div class="table-wrapper"><table><thead><tr><th>System</th><th>Settings and data</th></tr></thead><tbody>
+<tr><td>Linux</td><td><code>~/.config/yavcpdf/</code> and <code>~/.local/share/yavcpdf/</code></td></tr>
+<tr><td>Windows</td><td><code>%APPDATA%\yavcpdf\</code> for both (<code>%USERPROFILE%\AppData\Roaming</code> if <code>APPDATA</code> is unset)</td></tr>
+<tr><td>macOS</td><td><code>~/Library/Application Support/yavcpdf/</code> for both</td></tr>
+</tbody></table>
+</div>
+<p>On every system <code>$XDG_CONFIG_HOME</code> and <code>$XDG_DATA_HOME</code> win when set.</p>
+<p>The <code>font</code> setting needs fontconfig's <code>fc-match</code>. Windows and macOS don't come
+with it, so they use the built-in font unless you install fontconfig, for
+example with <code>brew install fontconfig</code>.</p>
+<p>With Homebrew's fontconfig, the <code>font</code> setting only works when you start yavcpdf
+from a terminal. Apps started from Finder or the Dock don't look in
+<code>/opt/homebrew/bin</code>.</p>
+<h3 id="from-source"><a class="header" href="#from-source">From source</a></h3>
+<p>These build instructions are for Linux. Building needs Rust 1.95 or newer. The
+build fetches PdfCraft and the egui and winit forks it patches in from GitHub,
+so it needs network access. The run-time needs are the same as for the binary
+release: OpenGL/EGL drivers, Wayland or X11 libraries, dbus and fontconfig, and
+optionally <code>xdg-desktop-portal</code> and <code>xdg-utils</code>.</p>
+<pre><code class="language-sh">git clone https://github.com/araaha/yavcpdf.git
+cd yavcpdf
+cargo build --release --locked
+</code></pre>
+<p>Then install it by hand:</p>
+<pre><code class="language-sh">install -Dm755 target/release/yavcpdf ~/.local/bin/yavcpdf
+install -Dm644 assets/yavcpdf.desktop ~/.local/share/applications/yavcpdf.desktop
+xdg-mime default yavcpdf.desktop application/pdf    # to make it the default
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="usage"><a class="header" href="#usage">Usage</a></h1>
+<pre><code class="language-sh">yavcpdf [OPTIONS] [FILE]
+</code></pre>
+<p>Give it a PDF to open. With no file, yavcpdf reopens the last document you had
+open.</p>
+<p>If there's no last document, or it's gone or won't open, you get a blank page
+instead (the status bar says why). It lists your recent files: type a row's
+label, move with <kbd>j</kbd> <kbd>k</kbd> and press <kbd>Enter</kbd>, or click
+one. <code>:open</code> and <code>:e</code> open any other file. A file named on the command line
+that won't open is an error.</p>
+<p>While a document is open, it reloads whenever the file changes.</p>
+<p>To read a PDF from standard input, use <code>-</code>: <code>curl -s URL | yavcpdf -</code>. See
+<a href="features.html#reading-from-standard-input">Reading from standard input</a>.
+A password-protected PDF asks for its
+<a href="features.html#password-protected-pdfs">password</a>.</p>
+<h2 id="options"><a class="header" href="#options">Options</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>--page N</code></td><td>Open at page N</td></tr>
+<tr><td><code>--password PW</code></td><td>The password of an encrypted PDF; without it, or if it's wrong, a menu asks</td></tr>
+<tr><td><code>--geometry WxH[+X+Y]</code></td><td>The window's size in points, and optionally its position</td></tr>
+<tr><td><code>--fullscreen</code> / <code>--no-fullscreen</code></td><td>Override <code>view.fullscreen</code> this time</td></tr>
+<tr><td><code>--statusbar</code> / <code>--no-statusbar</code></td><td>Override <code>statusbar.visible</code> this time</td></tr>
+<tr><td><code>-h</code>, <code>--help</code></td><td>Print the options, and where the config and data are kept</td></tr>
+<tr><td><code>-V</code>, <code>--version</code></td><td>Print the version</td></tr>
+</tbody></table>
+</div>
+<p>If you give both forms of an option, the last one wins. <code>view.fullscreen</code> and
+<code>statusbar.visible</code> only apply at startup, not when the config reloads.</p>
+<p><strong>Window size.</strong> <code>--geometry 1000x700</code> sets the size, and
+<code>--geometry 1000x700+40+30</code> the position too. Sizes and offsets go up to 16384.
+Negative offsets, which X11 uses to count from the right or bottom edge, aren't
+supported. On Wayland the compositor decides where windows go, so the position
+may be ignored.</p>
+<p>On Windows, and on macOS when not started from a terminal, <code>--help</code> and errors
+show in a dialog.</p>
+<h2 id="first-keys"><a class="header" href="#first-keys">First keys</a></h2>
+<blockquote>
+<p>[!TIP]
+Press <kbd>:</kbd> to see nearly every action with its keys, and type to filter them.</p>
+</blockquote>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Scroll</td></tr>
+<tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td>Next / previous page</td></tr>
+<tr><td><kbd>g</kbd> <kbd>g</kbd> / <kbd>G</kbd></td><td>First page / end; <code>NG</code> goes to page N</td></tr>
+<tr><td><kbd>=</kbd>, <kbd>+</kbd> / <kbd>-</kbd> / <kbd>W</kbd> / <kbd>H</kbd></td><td>Zoom in / zoom out / fit width / fit height</td></tr>
+<tr><td><kbd>/</kbd> / <kbd>?</kbd>, <kbd>n</kbd> / <kbd>N</kbd></td><td>Search forward / backward, next / previous match</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>Table of contents</td></tr>
+<tr><td><kbd>g</kbd> <kbd>d</kbd> / <kbd>g</kbd> <kbd>o</kbd></td><td>Smart jump / overview, by hint</td></tr>
+<tr><td><kbd>F</kbd> / <kbd>f</kbd> / <kbd>i</kbd></td><td>Follow a link / select text / fill in a form field, by hint</td></tr>
+<tr><td><kbd>v</kbd> / <kbd>V</kbd></td><td>Visual mode: select text from the keyboard, by character / by line</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>O</kbd> / <kbd>Alt</kbd>+<kbd>I</kbd></td><td>Jump back / forward</td></tr>
+<tr><td><kbd>t</kbd> <kbd>h</kbd> / <kbd>t</kbd> <kbd>u</kbd> / <kbd>t</kbd> <kbd>s</kbd> / <kbd>t</kbd> <kbd>n</kbd> / <kbd>t</kbd> <kbd>f</kbd></td><td>Highlight, underline, strike-through, sticky note, fill &amp; sign tool</td></tr>
+<tr><td><kbd>g</kbd> <kbd>h</kbd> / <kbd>g</kbd> <kbd>u</kbd> / <kbd>g</kbd> <kbd>s</kbd></td><td>Highlight / underline / strike through the selection</td></tr>
+<tr><td><kbd>u</kbd> / <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Undo / redo</td></tr>
+<tr><td><kbd>:</kbd> / <kbd>q</kbd></td><td>Command menu / quit</td></tr>
+</tbody></table>
+</div>
+<p>Every key and command is in <a href="keys.html">Keys and commands</a>, and any key can be
+<a href="configuration.html#key-bindings">rebound</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="reading"><a class="header" href="#reading">Reading</a></h1>
+<p><video src="media/1-reading.mp4" controls muted playsinline preload="metadata"></video></p>
+<p>Scroll with <kbd>j</kbd> and <kbd>k</kbd>, turn pages with <kbd>J</kbd> and <kbd>K</kbd>, and put a count first: <kbd>1</kbd><kbd>0</kbd><kbd>j</kbd>, or <kbd>2</kbd><kbd>0</kbd><kbd>G</kbd> to go to page 20. <kbd>+</kbd> zooms, <kbd>W</kbd> and <kbd>H</kbd> fit the width or height.</p>
+<p><kbd>/</kbd> searches, and <kbd>n</kbd> and <kbd>N</kbd> step through the matches. <kbd>m</kbd> and a letter mark a place that <kbd>'</kbd> and the letter return to; <kbd>M</kbd> names a bookmark and <kbd>g</kbd> <kbd>b</kbd> lists them. <kbd>Tab</kbd> opens the table of contents, which you can filter. <kbd>Alt</kbd>+<kbd>O</kbd> and <kbd>Alt</kbd>+<kbd>I</kbd> go back and forward through where you've been, and <code>:e</code> opens another file.</p>
+<p>More: <a href="keys.html#keys">Keys</a>, <a href="features.html#table-of-contents">Table of contents</a></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="papers"><a class="header" href="#papers">Papers</a></h1>
+<p><video src="media/2-papers.mp4" controls muted playsinline preload="metadata"></video></p>
+<p><kbd>g</kbd> <kbd>d</kbd> labels each reference on screen, such as <code>Figure 3</code>, <code>Eq. (4)</code> or <code>[12]</code>. Type a label to jump to what that reference names, even where the PDF has no link, and <kbd>Alt</kbd>+<kbd>O</kbd> brings you back. <kbd>g</kbd> <kbd>o</kbd> opens the target in an overview over the page instead, so you never leave your place.</p>
+<p><kbd>g</kbd> <kbd>r</kbd> goes the other way: pick a caption, heading, equation or bibliography entry, and every place that refers to it is highlighted for <kbd>n</kbd> and <kbd>N</kbd> to step through.</p>
+<p>More: <a href="features.html#smart-jump">Smart jump</a>, <a href="features.html#overview">Overview</a></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="selecting-text"><a class="header" href="#selecting-text">Selecting text</a></h1>
+<p><video src="media/3-selecting.mp4" controls muted playsinline preload="metadata"></video></p>
+<p><kbd>f</kbd> labels the words on screen: type one label to start the selection and another to end it, and <kbd>y</kbd> copies it. <kbd>F</kbd> follows a link the same way.</p>
+<p><kbd>v</kbd> and <kbd>V</kbd> start visual mode, which selects by character or by line from the keyboard. Words, lines and screen positions move the selection the way they move the cursor in Vim.</p>
+<p>More: <a href="features.html#hints">Hints</a>, <a href="features.html#visual-mode">Visual mode</a></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="annotating"><a class="header" href="#annotating">Annotating</a></h1>
+<p><video src="media/4-annotating.mp4" controls muted playsinline preload="metadata"></video></p>
+<p>Select text and press <kbd>g</kbd> <kbd>h</kbd>, <kbd>g</kbd> <kbd>u</kbd> or <kbd>g</kbd> <kbd>s</kbd> to highlight, underline or strike it through. <kbd>t</kbd> <kbd>h</kbd> and the other tool keys keep the tool on for clicks and drags, and the digits pick the colour. <kbd>t</kbd> <kbd>n</kbd> adds a sticky note, <kbd>t</kbd> <kbd>d</kbd> draws, <kbd>t</kbd> <kbd>e</kbd> erases, and <kbd>t</kbd> <kbd>f</kbd> fills in text and your signature. Annotations are edited or deleted by hint, and <kbd>u</kbd> undoes.</p>
+<p>Annotations are kept beside the PDF, never in it. <code>:export</code> writes them into a copy.</p>
+<p>More: <a href="features.html#annotations">Annotations</a>, <a href="features.html#editing-annotations">Editing annotations</a></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="forms"><a class="header" href="#forms">Forms</a></h1>
+<p><video src="media/5-forms.mp4" controls muted playsinline preload="metadata"></video></p>
+<p><kbd>i</kbd> labels the fields of a PDF form: text fields, check boxes, radio buttons and drop-downs. Type a label to fill one in. <code>:export</code> writes the answers into a copy, and can protect that copy with a password. A password-protected PDF asks for its password when it opens.</p>
+<p>More: <a href="features.html#forms">Forms</a>, <a href="features.html#protecting-a-copy-with-a-password">Protecting a copy</a>, <a href="features.html#exporting-annotations-and-forms">Exporting</a></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="commands"><a class="header" href="#commands">Commands</a></h1>
+<p><video src="media/6-commands.mp4" controls muted playsinline preload="metadata"></video></p>
+<p><kbd>:</kbd> lists the commands and nearly every action, each with its keys, filtered as you type. Letters in order are enough, so <code>tgl</code> finds <code>toggle_links</code>, and arguments such as file names are completed with <kbd>Tab</kbd>. <code>:info</code> shows the document's details, <code>:recent</code> the files you opened last, and <code>:messages</code> the past messages. <kbd>F5</kbd> starts presentation mode.</p>
+<p>More: <a href="keys.html#commands-and-the--menu">Commands and the <code>:</code> menu</a>, <a href="features.html#presentation-mode">Presentation mode</a></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="looks"><a class="header" href="#looks">Looks</a></h1>
+<p><video src="media/7-look.mp4" controls muted playsinline preload="metadata"></video></p>
+<p><kbd>T</kbd> cycles through the themes (dark, light, gruvbox, Nord and Catppuccin ship by default), and <kbd>S</kbd> swaps between two of them. <code>:theme</code> picks one by name and <code>:recolor</code> turns the page recolouring on or off. <kbd>D</kbd> shows the pages side by side and <kbd>Ctrl</kbd>+<kbd>S</kbd> hides the status line. <code>config.toml</code> is reloaded while the viewer runs, so a change such as a larger hint font shows at once.</p>
+<p>More: <a href="configuration.html">Configuration</a>, <a href="configuration.html#themes">Themes</a></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="keys-and-commands"><a class="header" href="#keys-and-commands">Keys and commands</a></h1>
+<p>Part of the <a href="README.html">yavcpdf</a> documentation.</p>
+<h2 id="keys"><a class="header" href="#keys">Keys</a></h2>
+<p>Every key can be changed under <code>[keys]</code> in the
+<a href="configuration.html#key-bindings">configuration</a>.</p>
+<p>Most motions take a count first, such as <code>10j</code> or <code>42G</code>. With a tool in hand,
+the digits pick a colour instead, so counts don't work then.</p>
+<blockquote>
+<p>[!TIP]
+Press <kbd>:</kbd> to see nearly every action with its keys, and type to filter them.</p>
+</blockquote>
+<p>Some actions have more keys than shown here, such as the arrow keys,
+<kbd>PageUp</kbd>, <kbd>PageDown</kbd>, <kbd>Home</kbd> and <kbd>End</kbd>.
+<a href="https://github.com/araaha/yavcpdf/blob/main/src/default_config.toml"><code>src/default_config.toml</code></a>
+lists them all.</p>
+<h3 id="moving-around"><a class="header" href="#moving-around">Moving around</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Scroll</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>Scroll half a screen down / up</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>Space</kbd> / <kbd>Shift</kbd>+<kbd>Space</kbd></td><td>Scroll a screen down / up</td></tr>
+<tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td>Next / previous page</td></tr>
+<tr><td><kbd>g</kbd> <kbd>g</kbd> / <kbd>G</kbd></td><td>First page / end; <code>NG</code> goes to page N</td></tr>
+<tr><td><kbd>0</kbd>, <kbd>^</kbd> / <kbd>$</kbd> / <kbd>z</kbd> <kbd>z</kbd></td><td>Left edge / right edge / centre</td></tr>
+<tr><td><kbd>=</kbd>, <kbd>+</kbd> / <kbd>-</kbd></td><td>Zoom in / out</td></tr>
+<tr><td><kbd>W</kbd> / <kbd>H</kbd></td><td>Fit width / fit height</td></tr>
+<tr><td><kbd>Tab</kbd></td><td><a href="features.html#table-of-contents">Table of contents</a>: <kbd>j</kbd> <kbd>k</kbd> move, <kbd>/</kbd> filters, <kbd>Enter</kbd> goes</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>O</kbd> / <kbd>Alt</kbd>+<kbd>I</kbd></td><td>Jump back / forward; the last 100 places are kept per document</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>6</kbd> (<kbd>Ctrl</kbd>+<kbd>^</kbd>)</td><td>Switch to the <a href="features.html#opening-files">previous document</a>, and back</td></tr>
+</tbody></table>
+</div>
+<h3 id="searching"><a class="header" href="#searching">Searching</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>/</kbd> / <kbd>?</kbd></td><td>Search forward / backward</td></tr>
+<tr><td><kbd>n</kbd> / <kbd>N</kbd></td><td>Next / previous match</td></tr>
+<tr><td><kbd>s</kbd> <kbd>s</kbd> / <kbd>s</kbd> <kbd>g</kbd> / <kbd>s</kbd> <kbd>w</kbd> / <kbd>s</kbd> <kbd>a</kbd></td><td>Search the selected text on Google Scholar / Google / Wikipedia / arXiv (<a href="configuration.html#searching-the-web">configurable</a>)</td></tr>
+</tbody></table>
+</div>
+<h3 id="marks-bookmarks-and-portals"><a class="header" href="#marks-bookmarks-and-portals">Marks, bookmarks and portals</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>m</kbd> and a key</td><td>Set a mark</td></tr>
+<tr><td><kbd>'</kbd> or <kbd>`</kbd> and a key</td><td>Go to a mark</td></tr>
+<tr><td><kbd>'</kbd> <kbd>'</kbd></td><td>Jump back</td></tr>
+<tr><td><kbd>M</kbd></td><td>Name a bookmark here</td></tr>
+<tr><td><kbd>g</kbd> <kbd>b</kbd></td><td>List the bookmarks (see below)</td></tr>
+<tr><td><kbd>p</kbd> / <kbd>g</kbd> <kbd>p</kbd> / <kbd>d</kbd> <kbd>p</kbd> / <kbd>e</kbd> <kbd>p</kbd></td><td>Make, go to, delete or edit a <a href="features.html#portals">portal</a></td></tr>
+<tr><td><kbd>F12</kbd></td><td>Show or hide the portal window</td></tr>
+</tbody></table>
+</div>
+<p>In the bookmark list, <kbd>j</kbd> <kbd>k</kbd> move, <kbd>Enter</kbd>,
+<kbd>l</kbd> or a click jumps (<kbd>Alt</kbd>+<kbd>O</kbd> comes back),
+<kbd>/</kbd> filters, and <kbd>d</kbd> or <kbd>Delete</kbd> deletes.
+<kbd>Esc</kbd> clears the filter, then closes; <kbd>q</kbd> closes.</p>
+<h3 id="hints-references-and-links"><a class="header" href="#hints-references-and-links">Hints, references and links</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>f</kbd></td><td>Select text by <a href="features.html#hints">hint</a></td></tr>
+<tr><td><kbd>y</kbd></td><td>Copy the selection, with its lines joined and hyphenation undone (<code>view.copy_reflow = false</code> keeps the lines)</td></tr>
+<tr><td><kbd>F</kbd></td><td>Follow a link by hint; your notes and the PDF's comments are among the hints</td></tr>
+<tr><td><kbd>g</kbd> <kbd>d</kbd>, <kbd>Ctrl</kbd>+<kbd>]</kbd>, middle click</td><td><a href="features.html#smart-jump">Smart jump</a></td></tr>
+<tr><td><kbd>g</kbd> <kbd>o</kbd>, <kbd>Alt</kbd>+<kbd>C</kbd>, right click</td><td><a href="features.html#overview">Overview</a></td></tr>
+<tr><td><kbd>g</kbd> <kbd>r</kbd></td><td><a href="features.html#where-is-this-referred-to">Show what refers to</a> something on the page; <kbd>n</kbd> / <kbd>N</kbd> step through</td></tr>
+<tr><td><kbd>i</kbd></td><td>Fill in a <a href="features.html#forms">form field</a>, press a button, or sign a signature field</td></tr>
+</tbody></table>
+</div>
+<h3 id="visual-mode"><a class="header" href="#visual-mode">Visual mode</a></h3>
+<p><kbd>v</kbd> and <kbd>V</kbd> start <a href="features.html#visual-mode">visual mode</a>, by
+character or by line. These keys work only inside it, and are set under
+<code>[keys.visual]</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>h</kbd> <kbd>l</kbd> / <kbd>j</kbd> <kbd>k</kbd> (or the arrows)</td><td>One character along the reading order / one line up or down in the lane, on to the next lane or page at its end</td></tr>
+<tr><td><kbd>w</kbd> / <kbd>b</kbd> / <kbd>e</kbd></td><td>Next word / start of word / end of word; take a count, e.g. <kbd>3</kbd> <kbd>w</kbd></td></tr>
+<tr><td><kbd>0</kbd>, <kbd>^</kbd> / <kbd>$</kbd></td><td>First / last glyph of the line the caret is on</td></tr>
+<tr><td><kbd>f</kbd></td><td>Move the caret to a word by hint</td></tr>
+<tr><td><kbd>o</kbd></td><td>Move the caret to the other end</td></tr>
+<tr><td><kbd>H</kbd> / <kbd>U</kbd> / <kbd>S</kbd></td><td>Highlight / underline / strike through, and leave</td></tr>
+<tr><td><kbd>C</kbd></td><td><a href="features.html#comments">Comment</a> on the selection, and leave</td></tr>
+<tr><td><kbd>y</kbd></td><td>Copy and leave</td></tr>
+<tr><td><kbd>Y</kbd></td><td>Copy an <a href="features.html#copying-an-image">image</a> of the box round the selection, and leave</td></tr>
+<tr><td><kbd>v</kbd> / <kbd>V</kbd></td><td>Switch to character-wise (stream) / line-wise (whole lines inside the lane), or leave if already in it</td></tr>
+<tr><td><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Leave and clear the selection</td></tr>
+</tbody></table>
+</div>
+<h3 id="marking-a-region"><a class="header" href="#marking-a-region">Marking a region</a></h3>
+<p><kbd>r</kbd> marks a box on the current page and copies the text inside it. Two
+hint labels from the grid of the place keys pick its corners; these keys then
+work only while the box is marked, and are set under <code>[keys.region]</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>r</kbd></td><td>Show the grid, pick a label for one corner and another for the opposite one (<a href="features.html#marking-a-region">Marking a region</a>)</td></tr>
+<tr><td><kbd>h</kbd> <kbd>l</kbd> / <kbd>j</kbd> <kbd>k</kbd> (or the arrows)</td><td>Move the active corner left or right / down or up, by <code>hints.region_step</code> page points</td></tr>
+<tr><td><kbd>o</kbd></td><td>Make the other corner the active one</td></tr>
+<tr><td><kbd>y</kbd></td><td>Copy the text inside the box, as lines, and leave</td></tr>
+<tr><td><kbd>Y</kbd></td><td>Copy an <a href="features.html#copying-an-image">image</a> of the box, and leave</td></tr>
+<tr><td><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Leave, at any step, including while picking from the grid</td></tr>
+</tbody></table>
+</div>
+<h3 id="annotating-1"><a class="header" href="#annotating-1">Annotating</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>t</kbd> <kbd>h</kbd> / <kbd>t</kbd> <kbd>u</kbd> / <kbd>t</kbd> <kbd>s</kbd></td><td>Highlight / underline / strike-through tool</td></tr>
+<tr><td><kbd>t</kbd> <kbd>d</kbd> / <kbd>t</kbd> <kbd>e</kbd> / <kbd>t</kbd> <kbd>n</kbd></td><td>Draw / erase / sticky note tool</td></tr>
+<tr><td><kbd>t</kbd> <kbd>f</kbd></td><td>Fill &amp; sign tool</td></tr>
+<tr><td><kbd>t</kbd> <kbd>T</kbd> / <kbd>D</kbd> / <kbd>C</kbd> / <kbd>X</kbd> / <kbd>O</kbd> / <kbd>L</kbd> / <kbd>S</kbd></td><td>Fill &amp; sign: text, date, check, cross, dot, line, signature</td></tr>
+<tr><td><kbd>t</kbd> <kbd>t</kbd></td><td>Show or hide the hotbar; the tool stays in hand</td></tr>
+<tr><td><kbd>1</kbd>–<kbd>5</kbd>, <kbd>[</kbd> <kbd>]</kbd></td><td>With a tool: colour; thinner / thicker (fill &amp; sign: smaller / larger, up to what fits the page)</td></tr>
+<tr><td><kbd>g</kbd> <kbd>h</kbd> / <kbd>g</kbd> <kbd>u</kbd> / <kbd>g</kbd> <kbd>s</kbd></td><td>Highlight / underline / strike through the selection, without a tool</td></tr>
+<tr><td><kbd>g</kbd> <kbd>c</kbd></td><td><a href="features.html#comments">Comment</a> on the selection: on the mark under it, else on a new highlight</td></tr>
+<tr><td><kbd>a</kbd> <kbd>n</kbd> / <kbd>t</kbd> / <kbd>d</kbd> / <kbd>c</kbd> / <kbd>x</kbd> / <kbd>o</kbd> / <kbd>l</kbd> / <kbd>s</kbd></td><td><a href="features.html#fill--sign">Place</a> a note, text, date, check, cross, dot, line or signature from the keyboard</td></tr>
+<tr><td><kbd>g</kbd> <kbd>a</kbd></td><td><a href="features.html#the-list">List your annotations</a></td></tr>
+<tr><td><kbd>e</kbd> <kbd>a</kbd></td><td><a href="features.html#editing-annotations">Edit an annotation</a> by hint</td></tr>
+<tr><td><kbd>d</kbd> <kbd>a</kbd></td><td>Delete an annotation by hint</td></tr>
+<tr><td><kbd>u</kbd> / <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Undo / redo; the last 100 steps are kept per document (<code>undo_history</code>)</td></tr>
+<tr><td><kbd>P</kbd> <kbd>p</kbd> / <kbd>P</kbd> <kbd>u</kbd></td><td>Write a copy <a href="features.html#protecting-a-copy-with-a-password">with a password</a>, or without one</td></tr>
+</tbody></table>
+</div>
+<h3 id="view"><a class="header" href="#view">View</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>T</kbd> / <kbd>S</kbd></td><td>Next <a href="configuration.html#themes">theme</a> / swap between the two in <code>theme_pair</code></td></tr>
+<tr><td><kbd>&gt;</kbd> / <kbd>&lt;</kbd></td><td>Rotate the pages clockwise / counter-clockwise; kept per document</td></tr>
+<tr><td><kbd>D</kbd> / <kbd>g</kbd> <kbd>D</kbd></td><td>Pages side by side / with the first page alone, like a book; kept per document</td></tr>
+<tr><td><kbd>g</kbd> <kbd>l</kbd> / <kbd>g</kbd> <kbd>i</kbd></td><td>Tint the links / the form fields</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Alt</kbd>+<kbd>F</kbd></td><td>Show or hide the status line / fullscreen</td></tr>
+<tr><td>(no key)</td><td><code>toggle_recolor</code>: recolour the pages in the theme's colours, or not; also <code>:recolor</code></td></tr>
+<tr><td><kbd>F5</kbd></td><td><a href="features.html#presentation-mode">Presentation mode</a></td></tr>
+</tbody></table>
+</div>
+<h3 id="everything-else"><a class="header" href="#everything-else">Everything else</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Open a file with the file chooser</td></tr>
+<tr><td><kbd>R</kbd></td><td>Reload</td></tr>
+<tr><td><kbd>:</kbd></td><td>Command menu</td></tr>
+<tr><td><kbd>q</kbd>, <kbd>Z</kbd> <kbd>Q</kbd>, <kbd>Z</kbd> <kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Quit</td></tr>
+<tr><td><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Cancel (see below)</td></tr>
+</tbody></table>
+</div>
+<p><kbd>Esc</kbd> closes whatever is open: a bar, hints, the contents or a panel.
+With nothing open, it takes back the last thing you started: typed keys, the
+overview, a jump, a portal, the selection, a tool or a search. Its action is
+called <code>cancel</code>.</p>
+<h2 id="commands-and-the--menu"><a class="header" href="#commands-and-the--menu">Commands and the <code>:</code> menu</a></h2>
+<p><kbd>:</kbd> opens a menu of every command and nearly every action, each with
+its keys on the right. Type to filter it.</p>
+<blockquote>
+<p>[!TIP]
+Letters in order are enough: <code>tgl</code> finds <code>toggle_links</code>. Press <kbd>Tab</kbd>
+to choose it, then <kbd>Enter</kbd> to run it.</p>
+</blockquote>
+<h3 id="commands-1"><a class="header" href="#commands-1">Commands</a></h3>
+<p><strong>Moving and opening</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:N</code></td><td>Go to page N</td></tr>
+<tr><td><code>:label LABEL</code></td><td>Go to the next page printed with that label, such as <code>xii</code> or <code>A-3</code>. With no label, show this page's label</td></tr>
+<tr><td><code>:offset N</code></td><td>Label the pages from N pages before page 1: the first N are <code>i</code>, <code>ii</code>, <code>iii</code>..., the next is <code>1</code>. Kept for the document; <code>:offset 0</code> goes back to the PDF's own labels. With no number, show the offset</td></tr>
+<tr><td><code>:e FILE</code>, <code>:edit FILE</code>, <code>:open [FILE]</code></td><td>Open a file; <code>:open</code> alone shows the file chooser</td></tr>
+<tr><td><code>:recent</code></td><td>List the recent files</td></tr>
+<tr><td><code>:reload</code></td><td>Reload the document</td></tr>
+<tr><td><code>:toc</code></td><td>Open the table of contents</td></tr>
+</tbody></table>
+</div>
+<p><strong>Marks and bookmarks</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:marks</code></td><td>List the marks, and count the bookmarks</td></tr>
+<tr><td><code>:bookmark NAME</code>, <code>:bm NAME</code></td><td>Bookmark this place; an existing name moves here</td></tr>
+<tr><td><code>:bookmarks</code></td><td>List the bookmarks, as <kbd>g</kbd> <kbd>b</kbd> does</td></tr>
+</tbody></table>
+</div>
+<p><strong>View</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:zoom PERCENT</code></td><td>Set the zoom</td></tr>
+<tr><td><code>:theme NAME</code></td><td>Switch theme; an unknown name lists them</td></tr>
+<tr><td><code>:swap-theme</code></td><td>Swap between the two themes in <code>theme_pair</code></td></tr>
+<tr><td><code>:recolor [on|off]</code></td><td>Recolour the pages in the theme's colours, or not; not saved</td></tr>
+<tr><td><code>:rotate [90|180|270|0|cw|ccw]</code></td><td>Rotate the pages; alone, a quarter turn clockwise. The PDF itself is never changed</td></tr>
+<tr><td><code>:twopage [on|off]</code></td><td>Show pages in pairs, or one at a time</td></tr>
+<tr><td><code>:cover [on|off]</code></td><td>In pairs, keep the first page alone, like a book cover</td></tr>
+<tr><td><code>:hotbar</code></td><td>Show or hide the hotbar</td></tr>
+<tr><td><code>:noh</code>, <code>:nohlsearch</code></td><td>Clear the search highlight</td></tr>
+<tr><td><code>:present</code></td><td>Start or leave presentation mode</td></tr>
+</tbody></table>
+</div>
+<p><strong>Annotations, forms and copies</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:annotations</code></td><td>List your annotations, as <kbd>g</kbd> <kbd>a</kbd> does</td></tr>
+<tr><td><code>:sign</code></td><td>Draw a new signature</td></tr>
+<tr><td><code>:clearform</code></td><td>Clear everything filled into the form (undo brings it back)</td></tr>
+<tr><td><code>:export [FILE]</code></td><td>Write a copy with your annotations and form values</td></tr>
+<tr><td><code>:export-notes [FILE]</code></td><td>Write your highlights and notes to a Markdown file</td></tr>
+<tr><td><code>:protect [FILE]</code></td><td>Write a copy with a password</td></tr>
+<tr><td><code>:unprotect [FILE]</code></td><td>Write a copy without its password</td></tr>
+</tbody></table>
+</div>
+<p>Add <code>!</code> (<code>:export!</code>, <code>:protect!</code>, …) to replace an existing file. See
+<a href="features.html#exporting-annotations-and-forms">Exporting</a> and
+<a href="features.html#protecting-a-copy-with-a-password">Protecting a copy</a>.</p>
+<p><strong>Information and quitting</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>:info</code></td><td>Show the document's properties (see below)</td></tr>
+<tr><td><code>:messages</code></td><td>Show this session's <a href="features.html#messages">messages</a></td></tr>
+<tr><td><code>:w</code>, <code>:write</code></td><td>Save your position, marks, bookmarks, history, portals and annotations now</td></tr>
+<tr><td><code>:q</code>, <code>:quit</code>, <code>:q!</code>, <code>:wq</code>, <code>:x</code></td><td>Quit</td></tr>
+</tbody></table>
+</div>
+<p>Any action can also be run by name, such as <code>:zoom_in</code>, and <code>:zoom_in 3</code> gives
+it a count.</p>
+<h3 id="the-info-panel"><a class="header" href="#the-info-panel">The <code>:info</code> panel</a></h3>
+<p><code>:info</code> shows the file and its size, the page count, the current page's size
+(with its paper name, such as A4, when it's close to one), the PDF version, the
+title, author, subject, keywords, creator, producer and dates. It also says
+whether the PDF is encrypted, and has a form, an outline, digital signatures or
+tags. Empty rows are left out.</p>
+<ul>
+<li><kbd>j</kbd> <kbd>k</kbd>, the arrows, or <kbd>Ctrl</kbd>+<kbd>N</kbd>
+<kbd>Ctrl</kbd>+<kbd>P</kbd> move the highlight. <kbd>g</kbd> and
+<kbd>G</kbd> go to the first and last row.</li>
+<li><kbd>y</kbd> copies the highlighted value in full and keeps the panel open.</li>
+<li><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>q</kbd> or a click outside
+closes it.</li>
+</ul>
+<p><code>:messages</code> works the same way, with the time as each row's name.</p>
+<h3 id="using-the-menu"><a class="header" href="#using-the-menu">Using the menu</a></h3>
+<ul>
+<li><strong>Choosing.</strong> <kbd>Up</kbd> <kbd>Down</kbd>, <kbd>Ctrl</kbd>+<kbd>N</kbd>
+<kbd>Ctrl</kbd>+<kbd>P</kbd> and <kbd>Tab</kbd> <kbd>Shift</kbd>+<kbd>Tab</kbd>
+choose an entry and put it in the field, so the field always shows what
+<kbd>Enter</kbd> will run. A click on an entry runs it.</li>
+<li><strong>Paging.</strong> <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> (or
+<kbd>PageDown</kbd> and <kbd>PageUp</kbd>) move by half a page of entries.</li>
+<li><strong>What runs.</strong> <kbd>Enter</kbd> runs the highlighted entry, or what you typed
+if nothing is highlighted.</li>
+<li><strong>Automatic choice.</strong> When what you typed matches only one command, it's
+highlighted for you. Commands that quit, export or protect, and the
+<code>delete_*</code> actions, are never picked this way: type them in full.</li>
+<li><strong>Arguments.</strong> After a command and a space, the menu lists its arguments:
+theme names, folders and PDFs for <code>:e</code> and <code>:open</code>, and files for <code>:export</code>.
+<kbd>Tab</kbd> completes what they have in common. Choosing a folder goes
+into it.</li>
+<li><strong>Count.</strong> When not everything fits, a count such as <code>3/85</code> shows.</li>
+</ul>
+<p>The menu's own keys (the arrows, <kbd>Ctrl</kbd>+<kbd>N</kbd>,
+<kbd>Ctrl</kbd>+<kbd>P</kbd>, <kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd>,
+<kbd>Ctrl</kbd>+<kbd>U</kbd>, <kbd>PageDown</kbd>, <kbd>PageUp</kbd>) can't be
+rebound.</p>
+<h2 id="editing-text"><a class="header" href="#editing-text">Editing text</a></h2>
+<p>Wherever you type (the <kbd>/</kbd>, <kbd>?</kbd> and <kbd>:</kbd> bars, notes,
+filters and the password field), these keys edit the text:</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Move the cursor</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>←</kbd> <kbd>Ctrl</kbd>+<kbd>→</kbd>, <kbd>Alt</kbd>+<kbd>B</kbd> <kbd>Alt</kbd>+<kbd>F</kbd></td><td>Move by word</td></tr>
+<tr><td><kbd>Home</kbd> <kbd>End</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> <kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Move to the start / end</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Backspace</kbd>, <kbd>Ctrl</kbd>+<kbd>Delete</kbd></td><td>Erase a word back / forward</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Erase back to the last space</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>U</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Erase to the start / end</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Clear the <a href="features.html#password-protected-pdfs">password</a> field</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd> / <kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>In the search bars, recall an older / newer search</td></tr>
+</tbody></table>
+</div>
+<p>They can be rebound under <code>[keys.edit]</code>.</p>
+<p><strong>Search history.</strong> Your last 100 searches are remembered, without repeats.
+<kbd>Ctrl</kbd>+<kbd>P</kbd> steps back through them and
+<kbd>Ctrl</kbd>+<kbd>N</kbd> forward. As in Vim, if you've typed something
+first, only searches that start with it are shown.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="features"><a class="header" href="#features">Features</a></h1>
+<p>Part of the <a href="README.html">yavcpdf</a> documentation.</p>
+<h2 id="presentation-mode"><a class="header" href="#presentation-mode">Presentation mode</a></h2>
+<p>Press <kbd>F5</kbd> (or type <code>:present</code>) to present. The window goes
+fullscreen and shows one page at a time, fit to the screen, with nothing else
+around it.</p>
+<p>The document's own annotations still show: highlights, ink, notes, fill &amp; sign
+items and signatures. Tints, links, search matches and the portal window don't.</p>
+<p>It starts on the page in the middle of your view. The next two pages and the
+previous one are rendered ahead of time, so turning a page is instant.</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>J</kbd>, <kbd>j</kbd>, <kbd>l</kbd>, <kbd>Space</kbd>, <kbd>PageDown</kbd>, <kbd>Down</kbd>, <kbd>Right</kbd>, left click, wheel down</td><td>Next page</td></tr>
+<tr><td><kbd>K</kbd>, <kbd>k</kbd>, <kbd>h</kbd>, <kbd>Shift</kbd>+<kbd>Space</kbd>, <kbd>Backspace</kbd>, <kbd>PageUp</kbd>, <kbd>Up</kbd>, <kbd>Left</kbd>, wheel up</td><td>Previous page</td></tr>
+<tr><td><kbd>g</kbd> <kbd>g</kbd>, <kbd>Home</kbd> / <kbd>G</kbd>, <kbd>End</kbd></td><td>First / last page</td></tr>
+<tr><td><code>N</code> <kbd>G</kbd>, <code>N</code> <kbd>Enter</kbd></td><td>Page N</td></tr>
+<tr><td><kbd>t</kbd> / <kbd>r</kbd></td><td>Show or hide the timer / restart it</td></tr>
+<tr><td><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>q</kbd>, <kbd>F5</kbd></td><td>Leave (<kbd>Esc</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd> first drop a count or a typed <kbd>g</kbd>)</td></tr>
+</tbody></table>
+</div>
+<p>The wheel turns one page per notch, or per flick on a trackpad. Every other key
+does nothing, including <kbd>:</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> and
+<kbd>Z</kbd><kbd>Z</kbd>. The page re-fits when you resize the window.</p>
+<p>The timer sits in a corner and counts from the start of the presentation, as
+<code>mm:ss</code> (or <code>h:mm:ss</code> after an hour). Set <code>presentation.timer = true</code> to show it
+from the start.</p>
+<p>When you leave, everything comes back as it was: fullscreen, the status bar,
+the hotbar, your tool and the zoom. You land at the top of the last page shown,
+or back where you were if you never left the first page. The whole presentation
+adds at most one entry to the jump history.</p>
+<p>On the blank page, presentation mode just says "no document open".</p>
+<h2 id="visual-mode-1"><a class="header" href="#visual-mode-1">Visual mode</a></h2>
+<p>Visual mode selects text from the keyboard. <kbd>v</kbd> selects by character,
+<kbd>V</kbd> by line.</p>
+<p>If something is already selected (with <kbd>f</kbd> or the mouse), visual mode
+starts from it, with the caret at its end; <kbd>V</kbd> grows it to whole lines.
+Otherwise, hints appear on the words (one per line for <kbd>V</kbd>) and the one
+you pick becomes the selection.</p>
+<p><strong>Moving.</strong> The motions work as in Vim and take a count, such as
+<kbd>3</kbd> <kbd>w</kbd>. The caret moves in reading order: down one column,
+then the next, then on to the next page.</p>
+<ul>
+<li><kbd>h</kbd>, <kbd>l</kbd>, <kbd>w</kbd>, <kbd>b</kbd> and <kbd>e</kbd> carry
+on past the end of a line, a column or a page.</li>
+<li><kbd>0</kbd> and <kbd>$</kbd> go to the start and end of the line.</li>
+<li><kbd>j</kbd> and <kbd>k</kbd> stay in their column until it runs out, then go
+on to the next or previous one. <kbd>k</kbd> right after <kbd>j</kbd> takes
+you back to the character you started from.</li>
+</ul>
+<p>The view scrolls to keep the caret in sight; <code>view.follow_centred</code> keeps it
+vertically centred. The full list of motions is in <a href="keys.html#keys">Keys</a>.</p>
+<p><strong>What gets selected.</strong> Everything between the two ends, in reading order. This
+is the same with the mouse, <kbd>f</kbd> or visual mode, and it doesn't matter
+which end you started from. <kbd>o</kbd> moves the caret to the other end.</p>
+<p>With <kbd>V</kbd>, both ends stretch to whole lines. A line stops at the edge of
+its column, so you don't pick up text from the column beside it.</p>
+<p><strong>What gets copied.</strong> The number of characters in the status bar is what
+<kbd>y</kbd> copies.</p>
+<ul>
+<li>Running text is joined into paragraphs, unless you turn off
+<code>view.copy_reflow</code>. The line breaks are then kept, with a blank line between
+columns.</li>
+<li>A table copies one row per line, with a tab between cells.</li>
+<li>A stacked fraction copies on one line, such as <code>λµr/(µ2r+µ2i)</code>. This works
+when the PDF draws the fraction's line and you've selected some of both the
+top and the bottom.</li>
+</ul>
+<p><strong>Saved highlights.</strong> If the PDF's text changes under a highlight, the highlight
+stays where it was drawn, but you can't adjust its ends with the keys any more.</p>
+<p><strong>Jumping by hint.</strong> <kbd>f</kbd> puts hints on the words in view. Pick one and
+the caret moves there while the other end stays put, so the selection grows or
+shrinks to include that word. <kbd>Esc</kbd> during the hints goes back to
+visual mode as it was.</p>
+<p><strong>Finishing.</strong></p>
+<ul>
+<li><kbd>y</kbd> copies the selection and leaves.</li>
+<li><kbd>Y</kbd> copies an <a href="features.html#copying-an-image">image</a> of the box round the selection and leaves.</li>
+<li><kbd>H</kbd>, <kbd>U</kbd> and <kbd>S</kbd> highlight, underline or strike
+through the selection in the current hotbar colour, and leave.</li>
+<li><kbd>C</kbd> writes a <a href="features.html#comments">comment</a> on the selection, and leaves.</li>
+<li>The <a href="configuration.html#searching-the-web">web search keys</a> search the selection
+and stay in visual mode.</li>
+<li><kbd>Esc</kbd> or <kbd>Ctrl</kbd>+<kbd>C</kbd> leaves and clears the selection.</li>
+</ul>
+<p>Only the visual-mode keys work while you're in it; any other key is ignored,
+with a note in the status bar. They live under <code>[keys.visual]</code>, so they can
+reuse keys that mean something else in normal mode.</p>
+<p>The status bar shows <code>VISUAL</code> or <code>VISUAL LINE</code>. The caret is a bar by default,
+so you can spot it without relying on colour. <code>view.caret</code> changes its shape
+(<a href="configuration.html">Configuration</a>) and the theme's <code>caret</code> its colour
+(<a href="configuration.html#themes">Themes</a>). To see how many characters are selected,
+add the <code>{selection}</code> field to the status bar.</p>
+<p>A few limits:</p>
+<ul>
+<li>Vertical and turned text is read column by column from left to right, so
+the columns of vertical Japanese come out in the opposite order.</li>
+<li>A figure set into a paragraph is read as a column of its own.</li>
+<li>A short caption or margin note, or one very close to the main text, can get
+mixed in with the lines beside it.</li>
+<li>Keys are read one at a time here, so a multi-key binding (such as <code>yy</code>) does
+nothing.</li>
+<li>A web search whose keys start with a visual-mode key can't be used here.</li>
+</ul>
+<h2 id="marking-a-region-1"><a class="header" href="#marking-a-region-1">Marking a region</a></h2>
+<p><kbd>r</kbd> copies the text inside a box you mark on the page. It's handy when
+a selection would take in too much, such as a whole column.</p>
+<p>A grid of labelled cells appears over the page:</p>
+<ol>
+<li>Type a cell's label to put the first corner at the top left of that cell.</li>
+<li>Type another cell's label for the opposite corner. The box always takes in
+the whole second cell, so the last cell of a row or column reaches the edge
+of the page.</li>
+</ol>
+<p>The grid covers only what's on screen. To reach further, zoom out first, or move
+a corner afterwards with the keys below. <code>hints.grid_size</code> sets the size of the
+cells.</p>
+<p>The active corner is the larger, filled square, and the status bar says which
+of the two it is. Zooming and scrolling don't move the box. It stays on one
+page, even in two-page view, and goes away if you rotate the pages, change the
+page layout or reload.</p>
+<ul>
+<li><kbd>h</kbd>, <kbd>j</kbd>, <kbd>k</kbd>, <kbd>l</kbd> and the arrows move the
+active corner by <code>hints.region_step</code> page points (4 by default).</li>
+<li><kbd>o</kbd> switches to the other corner.</li>
+<li><kbd>y</kbd> copies the text and leaves. If there's no text in the box, or the
+page's text isn't loaded yet, the status bar says so and the box stays.</li>
+<li><kbd>Y</kbd> copies an <a href="features.html#copying-an-image">image</a> of the box and leaves. It
+works on scanned pages too.</li>
+<li><kbd>Esc</kbd> or <kbd>Ctrl</kbd>+<kbd>C</kbd> cancels at any step.</li>
+</ul>
+<p>You can't highlight a region; those keys just say so.</p>
+<p><strong>What is copied.</strong> Every character whose centre is inside the box. Line breaks,
+indentation and hyphens stay as they are on the page, whatever
+<code>view.copy_reflow</code> says. If the box spans two columns, they're copied one after
+the other, not side by side.</p>
+<p>The keys are under <code>[keys.region]</code> (<a href="configuration.html">Configuration</a>).</p>
+<h2 id="copying-an-image"><a class="header" href="#copying-an-image">Copying an image</a></h2>
+<p><kbd>Y</kbd> copies a picture to the clipboard, which is the easiest way to take
+an equation, a figure or a table as it is. It works on a marked
+<a href="features.html#marking-a-region">region</a>, and in <a href="features.html#visual-mode">visual mode</a> on the box round
+the selection. A selection across pages can't be copied as an image.</p>
+<p><strong>What's in it.</strong> The page in the PDF's own colours, whatever your theme, and
+turned the way you see it. The PDF's own annotations and the form values you've
+filled in are included. Your highlights, underlines, drawings and notes aren't.</p>
+<p><strong>Size.</strong> <code>view.image_dpi</code> sets the resolution (600 by default). An image can
+have up to 8 million pixels and 4096 on a side. A larger box gets a lower
+resolution, and the status bar says which. A box under 2 points on a side is too
+small to copy.</p>
+<p><strong>If it's slow.</strong> <kbd>Y</kbd> waits up to a second for the image, which is
+nearly always enough. If it needs longer, the status bar tells you when it's
+ready; press <kbd>Y</kbd> again to copy it. Changing the box, the selection, the
+page, the rotation or the form in the meantime means starting over.</p>
+<p>A few limits:</p>
+<ul>
+<li>If a form is still being updated, <kbd>Y</kbd> says so. Press it again.</li>
+<li>Fonts installed on your system aren't used. Text in a font the PDF doesn't
+embed, often Chinese or Korean, can be blank in the image even though you see
+it on screen.</li>
+<li>On Wayland the window must be focused.</li>
+<li>The status bar says the image was sent, but yavcpdf can't tell whether the
+clipboard took it. Some clipboards drop images over 16 MiB, which is rare.</li>
+<li>The image is gone when you quit, unless a clipboard manager keeps it.</li>
+</ul>
+<h2 id="hints"><a class="header" href="#hints">Hints</a></h2>
+<p>Hints put a short label on things so you can pick one by typing it. They cover
+the part of the current page that's on screen.</p>
+<p><strong>Selecting words.</strong> <kbd>f</kbd> labels every word. Type the label of the first
+word, then the label of the last word, or press <kbd>Enter</kbd> to select just
+the first. With the highlight, underline or strike-through tool in hand, the
+text is marked straight away; otherwise <kbd>y</kbd> copies it.</p>
+<p><strong>Following links.</strong> <kbd>F</kbd> numbers every link, from 1. Type a number to
+follow it. It's taken as soon as no longer number could match, and
+<kbd>Enter</kbd> takes it at once (useful for 1 when there's also a 12).</p>
+<p>A link to a spot in the document lands on the top of that spot's line of text,
+here and in the overview. If the page's text isn't loaded yet, it uses the exact
+spot the link gives.</p>
+<p><strong>How labels look.</strong> Each label has two parts: the key to press next, in the
+theme's <code>hint_key1</code> colours, and the keys after it, in <code>hint_key2</code>. As you type,
+the next key takes the first colours.</p>
+<p><strong>Label size.</strong> Labels shrink as you zoom out, and also where words are packed
+tightly, so that each label stays no taller than its word and no wider than the
+gap to the next one. At the smallest size, crowded labels overlap.</p>
+<p>The settings for this:</p>
+<ul>
+<li><code>hints.font_size</code> is the size in points at 100% zoom, and the largest a label
+gets.</li>
+<li><code>hints.min_font_size</code> (default 4) is the smallest a label ever gets.</li>
+<li><code>hints.scale_factor</code> (default 1.0) multiplies the size after the fitting. Above
+1, labels can overlap nearby words.</li>
+<li><code>hints.scale = false</code> keeps every label at <code>font_size</code> times <code>scale_factor</code>.</li>
+</ul>
+<h2 id="smart-jump"><a class="header" href="#smart-jump">Smart jump</a></h2>
+<p><kbd>g</kbd> <kbd>d</kbd> labels the references on the page, whether or not the
+PDF made them links. Pick one to go to what it names.</p>
+<p>It knows references such as <code>Figure 3</code>, <code>Table 2</code>, <code>Section 3.1</code>,
+<code>Theorem 1.2</code>, <code>Eq. (4)</code>, <code>(4)</code>, <code>[12]</code>, <code>Smith et al., 2020</code>, and <code>[3.2]</code> on
+its own for a section. It finds the caption, heading, equation or bibliography
+entry by reading the whole document's text.</p>
+<p>You land where <code>view.jump_position</code> says, the middle of the window by default.
+<kbd>Alt</kbd>+<kbd>O</kbd> takes you back.</p>
+<blockquote>
+<p>[!NOTE]
+Smart jump makes a good guess, not a certain one. It misses a reference split
+over two lines, and a scanned document has no text to read.</p>
+</blockquote>
+<h3 id="where-is-this-referred-to"><a class="header" href="#where-is-this-referred-to">Where is this referred to?</a></h3>
+<p><kbd>g</kbd> <kbd>r</kbd> works the other way round. It labels what the page
+defines and that something elsewhere refers to: captions, numbered headings,
+equation numbers and bibliography entries. References written on the page, such
+as <code>see [3.5]</code>, are labelled too, so you can find the other places that cite the
+same thing without going there first.</p>
+<p>Pick one and every reference to it in the document is highlighted like a search
+match. The view goes to the first one after where you are.</p>
+<ul>
+<li><kbd>n</kbd> and <kbd>N</kbd> step through them.</li>
+<li>The status line says <code>Figure 3: 2/5 references</code>, or
+<code>no references to Figure 3</code>.</li>
+<li><kbd>Esc</kbd> or <code>:noh</code> clears them, as for a search.</li>
+<li><kbd>Alt</kbd>+<kbd>O</kbd> takes you back.</li>
+</ul>
+<p>The caption or entry itself isn't counted. It needs the text of every page, so
+on a large document it may say <code>reading the text of the pages…</code> first;
+<kbd>Esc</kbd> stops the wait. Reloading the document clears the highlights.</p>
+<h2 id="messages"><a class="header" href="#messages">Messages</a></h2>
+<p><code>:messages</code> lists every status message of the session, with its time. Long
+messages wrap, so you can read a config error in full. <kbd>y</kbd> copies the
+highlighted one.</p>
+<p>When the config has a problem, the status bar shows it on one line, such as
+<code>unknown key "view.nice"</code>. A longer problem points you to <code>:messages</code>, and
+several problems are shown as a count.</p>
+<p>A message repeated in a row is listed once. With nothing logged yet, it says
+<code>no messages yet</code>.</p>
+<h2 id="overview"><a class="header" href="#overview">Overview</a></h2>
+<p>The overview shows what a reference points to in a small window over the page,
+so you can read a figure or a citation without losing your place. It finds the
+same targets as smart jump.</p>
+<p>Open it with <kbd>g</kbd> <kbd>o</kbd> and a hint, or a right click. The place
+it points to is marked by a band across the window.</p>
+<p>While it's open:</p>
+<ul>
+<li><kbd>j</kbd>, <kbd>k</kbd>, the half-page and screen keys, and the wheel over
+it scroll it.</li>
+<li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>PageDown</kbd> and
+<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>PageUp</kbd> step through other possible
+targets.</li>
+<li><kbd>Enter</kbd> or a click on it goes there.</li>
+<li><kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd> or a click beside it closes it.</li>
+<li>Any other key closes it and then does what it usually does, so <kbd>h</kbd>
+and <kbd>l</kbd> close it and scroll the page.</li>
+</ul>
+<p><code>[overview]</code> in the configuration sets its size, place and zoom.</p>
+<h2 id="table-of-contents"><a class="header" href="#table-of-contents">Table of contents</a></h2>
+<p><kbd>Tab</kbd> opens the table of contents, which comes from the PDF's
+bookmarks.</p>
+<p>A PDF without bookmarks, such as a Google Docs export, gets one from its printed
+contents pages, as long as their entries are links. A PDF with neither has no
+table of contents.</p>
+<h2 id="annotations"><a class="header" href="#annotations">Annotations</a></h2>
+<p>Annotations are kept beside the PDF, never in it. See
+<a href="configuration.html#what-is-stored-where">What is stored where</a>, and
+<a href="features.html#exporting-annotations-and-forms">Exporting</a> to write them into a copy.</p>
+<h3 id="tools"><a class="header" href="#tools">Tools</a></h3>
+<p>Pick a tool from the hotbar:</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Tool</th></tr></thead><tbody>
+<tr><td><kbd>t</kbd> <kbd>h</kbd></td><td>Highlight: a translucent box over the text</td></tr>
+<tr><td><kbd>t</kbd> <kbd>u</kbd></td><td>Underline</td></tr>
+<tr><td><kbd>t</kbd> <kbd>s</kbd></td><td>Strike-through</td></tr>
+<tr><td><kbd>t</kbd> <kbd>d</kbd></td><td>Draw</td></tr>
+<tr><td><kbd>t</kbd> <kbd>e</kbd></td><td>Erase</td></tr>
+<tr><td><kbd>t</kbd> <kbd>n</kbd></td><td>Sticky note</td></tr>
+<tr><td><kbd>t</kbd> <kbd>f</kbd></td><td>Fill &amp; sign</td></tr>
+</tbody></table>
+</div>
+<p>Everything is drawn in the hotbar colour; the digits pick it.</p>
+<p>You can also mark text you've already selected (with <kbd>f</kbd>, say) without
+picking a tool: <kbd>g</kbd> <kbd>h</kbd> highlights it, <kbd>g</kbd>
+<kbd>u</kbd> underlines it and <kbd>g</kbd> <kbd>s</kbd> strikes it through.</p>
+<h3 id="comments"><a class="header" href="#comments">Comments</a></h3>
+<p>A highlight, underline or strike-through can carry a comment, one line of text.
+With text selected (in normal or <a href="features.html#visual-mode">visual mode</a>), <kbd>g</kbd>
+<kbd>c</kbd> or <kbd>C</kbd> opens the <code>Comment:</code> bar. <kbd>Enter</kbd> keeps
+the comment and <kbd>Esc</kbd> changes nothing.</p>
+<ul>
+<li><strong>Unmarked text</strong> gets a new highlight in the hotbar colour. If you leave the
+comment empty, nothing is added. A selection over several pages gets a
+highlight on each, with the comment on the first; one undo takes it all back.</li>
+<li><strong>If any of it is already marked</strong>, the comment goes on that mark instead. With
+several marks, it goes on the one covering most of the selection. The mark
+itself doesn't change, even if you selected more than it covers.</li>
+<li><strong>To change a comment</strong>, do the same again, or <a href="features.html#editing-annotations">edit</a> the
+mark: click it, or press <kbd>e</kbd> <kbd>a</kbd>, then <kbd>Enter</kbd>.
+Clearing the text removes the comment and keeps the mark.</li>
+</ul>
+<p>A mark with a comment gets an icon in the nearer margin, in the mark's colour.
+The icon's bottom lines up with the bottom of the mark's first line; icons that
+would overlap move down. <code>view.note_icon_size</code> sets their size, and that of
+sticky notes.</p>
+<p><strong>Reading comments.</strong> Point at the icon or the mark to see the comment. Pointing
+at the icon also outlines the mark. You can also pick a comment with
+<kbd>F</kbd>, which keeps it shown until you click or press <kbd>Esc</kbd>. With
+the sticky note tool in hand, every comment is shown.</p>
+<p><strong>Using the icon.</strong> Clicking it edits the mark, and the eraser on it erases the
+mark. You can still start selecting text from on top of one.</p>
+<h3 id="the-list"><a class="header" href="#the-list">The list</a></h3>
+<p><kbd>g</kbd> <kbd>a</kbd> (or <code>:annotations</code>) lists every annotation in
+document order. Each row shows the page, the colour, the kind and the text,
+with the comment of a highlight, underline or strike-through after it.</p>
+<ul>
+<li><kbd>/</kbd> filters by text and comment.</li>
+<li><kbd>Enter</kbd>, <kbd>l</kbd> or a click jumps there.</li>
+<li><kbd>d</kbd> or <kbd>Delete</kbd> deletes the highlighted one, and
+<kbd>u</kbd> brings it back.</li>
+<li><kbd>e</kbd> edits it.</li>
+</ul>
+<p>Undo and redo carry on after you reopen the document: the last 100 steps are
+kept (<code>undo_history</code>).</p>
+<h3 id="sticky-notes"><a class="header" href="#sticky-notes">Sticky notes</a></h3>
+<p>With <kbd>t</kbd> <kbd>n</kbd>, click a place and type the note. Its text shows
+when the pointer is over it, and all notes show while the tool is in hand. Click
+a note to edit it.</p>
+<p>Notes also appear among the <kbd>F</kbd> link hints. Picking one keeps its text
+shown until you press <kbd>Esc</kbd> or click elsewhere.</p>
+<h3 id="notes-in-the-pdf"><a class="header" href="#notes-in-the-pdf">Notes in the PDF</a></h3>
+<p>Comments the PDF already has (sticky notes, free text and other markup with
+text) show their author and text when the pointer is over them. They're
+read-only. Click one, or pick it with <kbd>F</kbd>, to keep it shown.</p>
+<p>Replies show in the popup of the note they answer. These comments are never
+saved or exported again. Their popups are hidden while the draw, erase, note or
+fill tool is in hand.</p>
+<h3 id="fill--sign"><a class="header" href="#fill--sign">Fill &amp; sign</a></h3>
+<p>Pick an item, then click where it goes. Or press <kbd>f</kbd> and pick a word to
+put the item just after it. To move an item, undo it and place it again, or
+<a href="features.html#editing-annotations">edit it</a>.</p>
+<p><strong>Your signature.</strong> The first time, you draw it on a pad with the mouse.
+<kbd>u</kbd> removes the last stroke, <kbd>Enter</kbd> keeps it and
+<kbd>Esc</kbd> cancels. It's saved for every document in <code>signature.json</code> in the
+data folder (see <a href="installation.html#settings-folders-and-fonts-on-each-system">Settings folders</a>),
+readable by you alone. <code>:sign</code> draws a new one.</p>
+<p><strong>Placing from the keyboard.</strong> You don't need a tool in hand:</p>
+<div class="table-wrapper"><table><thead><tr><th>Keys</th><th>Item</th></tr></thead><tbody>
+<tr><td><kbd>a</kbd> <kbd>n</kbd></td><td>Sticky note</td></tr>
+<tr><td><kbd>a</kbd> <kbd>t</kbd></td><td>Text</td></tr>
+<tr><td><kbd>a</kbd> <kbd>d</kbd></td><td>Date</td></tr>
+<tr><td><kbd>a</kbd> <kbd>c</kbd> / <kbd>x</kbd> / <kbd>o</kbd> / <kbd>l</kbd></td><td>Check, cross, dot, line</td></tr>
+<tr><td><kbd>a</kbd> <kbd>s</kbd></td><td>Signature</td></tr>
+</tbody></table>
+</div>
+<p>These cover the visible page with a grid of labelled cells
+(<code>hints.grid_size</code>, 50 page points by default). Type a label to drop a preview
+at the cell's labelled corner (it can extend beyond the cell), then:</p>
+<ul>
+<li><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> nudge it by
+<code>hints.place_step</code> (4 page points by default).</li>
+<li><kbd>[</kbd> and <kbd>]</kbd> make it smaller or larger. A note has a fixed
+size. New text (<kbd>a</kbd> <kbd>t</kbd>) starts at <code>hotbar.fill_size</code> when its cell is
+chosen, rather than at the size last set with <kbd>[</kbd> and <kbd>]</kbd>.</li>
+<li><kbd>Enter</kbd> places it. A note or text then asks for its text.</li>
+<li><kbd>Esc</kbd> or <kbd>Ctrl</kbd>+<kbd>C</kbd> cancels.</li>
+</ul>
+<p>These keys are the <code>[keys.place]</code> actions and work only while placing.</p>
+<p><strong>Staying on the page.</strong> Items always stay on their page. One near an edge is
+moved in just enough to fit, and goes back if you make it smaller again. One too
+big for the page is pinned to its top-left corner.</p>
+<p>Text, marks and signatures can grow as long as they fit the page. A signature in
+a form field stops at the size of the field. The status bar says when an item
+can't grow further. The smallest text is 4 points. If you place an item on a page too small for its
+size, it shrinks to fit, and the status bar says so.</p>
+<p><strong>Long text.</strong> Text grows to the right as you type. When it reaches the edge of
+the page it moves left, and it only wraps once it's wider than the whole page.
+If a different interface font makes it need more lines, it moves up to stay on
+the page.</p>
+<p>The exported PDF has the same line breaks, so other viewers show the text the
+same way.</p>
+<h2 id="editing-annotations"><a class="header" href="#editing-annotations">Editing annotations</a></h2>
+<p>You can change an annotation after placing it. <kbd>e</kbd> <kbd>a</kbd> labels
+the annotations on the page; type one, click one with no tool in hand, or press
+<kbd>e</kbd> in the <kbd>g</kbd> <kbd>a</kbd> list.</p>
+<p>The status bar then reads <code>EDIT</code> and the annotation gets an outline. Only these
+keys work (the <code>[keys.annotation]</code> actions):</p>
+<ul>
+<li><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> move it by
+<code>hints.place_step</code>, times a count. Highlights, underlines and strike-throughs
+sit on their text and don't move.</li>
+<li><kbd>[</kbd> and <kbd>]</kbd> change the size of text, a date, a mark or a
+signature, and the thickness of ink. Text and marks grow while they fit the
+page, and the status bar says when they can't grow further. Growing beside an
+edge and then shrinking again returns the item to where it was.</li>
+<li><kbd>w</kbd> <kbd>b</kbd> <kbd>e</kbd> move one end of a highlight,
+underline or strike-through by a word, as in <a href="features.html#visual-mode">visual mode</a>.
+<kbd>o</kbd> switches which end moves.</li>
+<li><kbd>1</kbd>, <kbd>2</kbd>, … recolour a highlight, underline,
+strike-through, ink or note. For those, digits recolour instead of counting.</li>
+<li><kbd>Enter</kbd> edits the text of a note, text or date, or the comment of a
+highlight, underline or strike-through, and ends editing.</li>
+<li><kbd>d</kbd> deletes it.</li>
+<li><kbd>Esc</kbd> leaves and keeps the changes.</li>
+</ul>
+<p>The mouse works too. Drag the annotation to move it, or drag a corner of text,
+a date, a mark or a signature to resize it.</p>
+<p>The whole session is one undo step, so <kbd>u</kbd> afterwards puts the
+annotation back as it was, and <kbd>Ctrl</kbd>+<kbd>R</kbd> redoes it.</p>
+<h2 id="forms-1"><a class="header" href="#forms-1">Forms</a></h2>
+<p>A PDF with a form shows its fields as they are. Press <kbd>i</kbd> to label the
+fields on the page, or click one with no tool in hand. Hidden and read-only
+fields get no label.</p>
+<p><strong>Text fields</strong> open a bar with the current text. <kbd>Enter</kbd> keeps it and
+<kbd>Esc</kbd> drops it.</p>
+<ul>
+<li>A text that's too long for the field stays in the bar for you to shorten.</li>
+<li>A multi-line field is edited on one line: type <code>\n</code> for a line break and
+<code>\\</code> for a backslash.</li>
+<li>A value the form refuses (letters in a number field, say) is undone, and the
+status bar says why.</li>
+</ul>
+<p><strong>Check boxes</strong> toggle. <strong>Radio buttons</strong> select the one you pick.</p>
+<p><strong>Drop-downs and lists</strong> open a panel of their options, with a ✓ by the chosen
+ones.</p>
+<ul>
+<li><kbd>j</kbd> <kbd>k</kbd> (or the arrows, or <kbd>Ctrl</kbd>+<kbd>N</kbd>
+<kbd>Ctrl</kbd>+<kbd>P</kbd>) move. <kbd>Ctrl</kbd>+<kbd>D</kbd> and
+<kbd>Ctrl</kbd>+<kbd>U</kbd> move by ten, <kbd>g</kbd> and <kbd>G</kbd> go to
+the first and last.</li>
+<li><kbd>/</kbd> filters the options.</li>
+<li><kbd>Enter</kbd> or <kbd>l</kbd> chooses and closes. The first row, <code>(none)</code>,
+clears the choice.</li>
+<li>In a list that allows several choices, <kbd>Space</kbd> marks or unmarks an
+option and <kbd>Enter</kbd> keeps the marked ones.</li>
+<li>A drop-down you can type in shows a last row, <code>use "text"</code>, to use what you
+typed in the filter.</li>
+<li><kbd>Esc</kbd>, <kbd>q</kbd> or <kbd>Tab</kbd> close the panel without
+changing anything. The mouse works too.</li>
+</ul>
+<p>A value that isn't one of the options (set by another viewer, say) gets a
+ticked row of its own, so you can keep it.</p>
+<p><strong>Buttons</strong> do what the PDF says, unless that's a script. They can reset the
+form, go to a page or a place, open a web link, and show or hide fields. Other
+buttons say why they do nothing.</p>
+<p><strong>Calculated fields</strong> using Acrobat's built-in sums, products, averages,
+minimums and maximums update when their inputs change. Calculations written as
+scripts don't.</p>
+<p><strong>Undo.</strong> <kbd>u</kbd> and <kbd>Ctrl</kbd>+<kbd>R</kbd> go through your
+changes. <code>:clearform</code> clears the whole form in one step that undo takes back.</p>
+<p><strong>Where it's kept.</strong> What you fill in is kept beside the PDF, like annotations,
+in a file only you can read. The undo history is kept there too, so a value you
+cleared stays until newer steps push it out; set <code>undo_history = 0</code> to keep no
+history between sessions.</p>
+<p>The pages are drawn from a filled-in copy in memory, so a page may take a moment
+to refresh after a change.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>JavaScript never runs.</strong> Scripts that format, check, calculate or react to
+a click do nothing, and a button that needs one says so. Forms can't be
+submitted, and nothing is ever sent. Password fields can't be filled in,
+because what you typed would be stored as plain text.</p>
+</blockquote>
+<h3 id="signature-fields"><a class="header" href="#signature-fields">Signature fields</a></h3>
+<p>Picking a signature field shows your saved signature in it, scaled to fit.</p>
+<ul>
+<li><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> move it, and <kbd>[</kbd>
+<kbd>]</kbd> resize it.</li>
+<li><kbd>Enter</kbd> signs exactly as shown, and <kbd>Esc</kbd> cancels.</li>
+</ul>
+<p>With no saved signature, the pad opens first. Picking a field you've already
+signed replaces your signature, and undo brings the old one back. Read-only
+fields and fields the PDF has already signed can't be picked.</p>
+<p>The signature leaves the viewer through <code>:export</code>. It's a drawing, not a
+cryptographic signature.</p>
+<h2 id="portals"><a class="header" href="#portals">Portals</a></h2>
+<p>A portal links where you're reading to somewhere else. Press <kbd>p</kbd> where
+you are, go to the other place, and press <kbd>p</kbd> again. The view returns,
+and the portal window (<kbd>F12</kbd>) shows the other end of the nearest
+portal.</p>
+<h2 id="opening-files"><a class="header" href="#opening-files">Opening files</a></h2>
+<p><kbd>Ctrl</kbd>+<kbd>T</kbd> or <code>:open</code> shows the desktop's file chooser. It uses
+the <a href="https://flatpak.github.io/xdg-desktop-portal/">XDG portal</a> when there is
+one, so a backend such as <code>xdg-desktop-portal-termfilechooser</code> works. If you
+cancel, or no chooser can be shown, it says "no file chosen".</p>
+<p><kbd>Ctrl</kbd>+<kbd>^</kbd> (also <kbd>Ctrl</kbd>+<kbd>6</kbd>) switches back
+to the document you had open before, where you left it. Press it again to come
+back. The previous document stays in memory, so switching is instant unless its
+file or your config changed.</p>
+<p>The previous document isn't remembered between sessions; until you open a
+second one, it says "no previous document".</p>
+<p><strong>Large documents.</strong> The pages show first. Page labels, the table of contents,
+links and the PDF's own notes follow a moment later, and anything that needs
+them waits. If they can't be read, the status bar says so and you can still read
+the pages.</p>
+<p><strong>Page labels.</strong> A label is the number printed on the page, which often differs
+from its position in the file: a book's page 1 may come after 32 pages of front
+matter.</p>
+<ul>
+<li><code>:label LABEL</code> goes to the next page with that label. Case and surrounding
+spaces don't matter.</li>
+<li><code>:N</code> and <code>NG</code> go to the N-th page of the file.</li>
+<li><code>:offset N</code> adds labels when the PDF has none, or wrong ones. N is how many
+pages come before the one printed 1. Those are labelled <code>i</code>, <code>ii</code>, <code>iii</code>...
+and the rest <code>1</code>, <code>2</code>, <code>3</code>... With <code>:offset 32</code>, the 67th page is labelled 35.</li>
+<li><code>:offset</code> alone shows the offset, and <code>:offset 0</code> goes back to the PDF's own
+labels. The offset is remembered for each document.</li>
+</ul>
+<p>Without labels of any kind, a page's label is its position in the file.</p>
+<h2 id="reading-from-standard-input"><a class="header" href="#reading-from-standard-input">Reading from standard input</a></h2>
+<p><code>yavcpdf -</code> reads the PDF from standard input, for example
+<code>curl -s URL | yavcpdf -</code>. It's called <code>stdin</code> in the title, the status bar and
+<code>:info</code>.</p>
+<p>Your position, marks and annotations are kept by the PDF's content, so piping
+the same PDF again brings them back.</p>
+<p>Some things don't work without a file:</p>
+<ul>
+<li>It isn't added to the recent files, reopened at start, or switched back to
+with <kbd>Ctrl</kbd>+<kbd>^</kbd>.</li>
+<li><code>:reload</code> can't reload it.</li>
+<li><code>:export</code>, <code>:export-notes</code>, <code>:protect</code> and <code>:unprotect</code> need you to give a
+file name.</li>
+</ul>
+<p>The window shows the document once all the input has arrived, and doesn't
+respond until then, which you'll notice on a slow download. Empty input, or a
+terminal, is an error. A file named <code>-</code> is opened as <code>./-</code>.</p>
+<h2 id="password-protected-pdfs"><a class="header" href="#password-protected-pdfs">Password-protected PDFs</a></h2>
+<p>A PDF that needs a password opens a menu that asks for it. This happens however
+you open it, and also after a reload if the old password no longer works.</p>
+<p>Type the password (it shows as bullets) and press <kbd>Enter</kbd>. A wrong one
+keeps the menu open and says "wrong password".</p>
+<ul>
+<li>Every key types, <kbd>u</kbd> included. The usual
+<a href="keys.html#editing-text">editing keys</a> and pasting work.</li>
+<li><kbd>Ctrl</kbd>+<kbd>Z</kbd> clears the field.</li>
+<li><kbd>Esc</kbd> closes the menu and keeps the document you had open. At start,
+with nothing to go back to, it quits.</li>
+</ul>
+<p>The password is kept in memory only.</p>
+<h2 id="protecting-a-copy-with-a-password"><a class="header" href="#protecting-a-copy-with-a-password">Protecting a copy with a password</a></h2>
+<p><kbd>P</kbd> <kbd>p</kbd> (<code>:protect</code>) writes a copy of the document with a
+password. <kbd>P</kbd> <kbd>u</kbd> (<code>:unprotect</code>) writes a copy without one.
+The open document is never changed.</p>
+<p><strong>Where it goes.</strong> Beside the document as <code>&lt;name&gt;-protected.pdf</code> or
+<code>&lt;name&gt;-unprotected.pdf</code>, or wherever you say: <code>:protect ~/copy.pdf</code>. An
+existing file is only replaced with <code>:protect!</code> or <code>:unprotect!</code>, and the
+document itself never is.</p>
+<p><strong>The password.</strong> You type the new password twice. It both opens the copy and is
+its owner password, with AES-256 encryption and no restrictions. An empty
+password is refused. Protecting a document that already has a password changes
+it.</p>
+<p><strong>The owner password.</strong> If you opened the document with only its user password,
+you'll be asked for the owner password first. You won't be asked if you opened
+it as the owner, or if both passwords are the same.</p>
+<p><strong>Cancelling.</strong> <kbd>Esc</kbd> cancels at any step. Nothing is written until
+you've typed the password twice.</p>
+<p>Keep in mind:</p>
+<ul>
+<li>The copy is a rewrite of the file, so a digital signature in it no longer
+verifies. You'll be told when there is one.</li>
+<li>Annotations and form values aren't written into the copy; use <code>:export</code> for
+that. The copy still opens in yavcpdf with your annotations.</li>
+</ul>
+<h2 id="exporting-annotations-and-forms"><a class="header" href="#exporting-annotations-and-forms">Exporting annotations and forms</a></h2>
+<h3 id="as-a-pdf"><a class="header" href="#as-a-pdf">As a PDF</a></h3>
+<p><code>:export</code> writes a copy of the document with your annotations and form values
+in it, as <code>&lt;name&gt;-annotated.pdf</code> beside the document, or wherever you say.</p>
+<ul>
+<li>Annotations become real PDF annotations, so other viewers show them. The
+comment of a highlight, underline or strike-through is the contents of that
+annotation; without one, the marked text is.</li>
+<li>Form values become the fields' real values, and the form stays fillable.</li>
+<li>Fill &amp; sign items are black in the copy, whatever colour the theme shows.</li>
+<li>Rotation isn't applied: it's only how yavcpdf shows the pages.</li>
+</ul>
+<p>An existing file is only replaced with <code>:export!</code>, and the document itself
+never is.</p>
+<h3 id="as-markdown"><a class="header" href="#as-markdown">As Markdown</a></h3>
+<p><code>:export-notes</code> writes your highlights, underlines, strike-throughs and notes to
+<code>&lt;name&gt;-notes.md</code>, or wherever you say. <code>:export-notes!</code> replaces an existing
+file.</p>
+<p>The file has a heading for the document and a <code>## Page</code> heading for each page.
+Each highlight is a <code>&gt;</code> quote, starting with <code>(underline)</code> or
+<code>(strike-through)</code> when it's one of those. A note is plain text, placed under
+the highlight it's next to. The comment of a highlight is a plain paragraph
+under its quote, before those notes, and is written even where the mark has no
+text.</p>
+<p>Ink and fill &amp; sign items are left out. With nothing to export, no file is
+written.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="configuration"><a class="header" href="#configuration">Configuration</a></h1>
+<p>Part of the <a href="README.html">yavcpdf</a> documentation.</p>
+<p>yavcpdf reads <code>config.toml</code> from its config folder: <code>~/.config/yavcpdf/</code> on
+Linux (other systems are in the
+<a href="installation.html#settings-folders-and-fonts-on-each-system">Settings folders table</a>).
+Changes apply as soon as you save; there's no need to restart.</p>
+<p>Put only what you want to change in it. Every setting and its default is in
+<a href="https://github.com/araaha/yavcpdf/blob/main/src/default_config.toml"><code>src/default_config.toml</code></a>.
+The packages also install that file: as <code>/usr/share/doc/yavcpdf/config.toml</code>
+from the AUR, and as <code>share/doc/yavcpdf/config.toml</code> from Nix
+(<code>~/.nix-profile/share/doc/yavcpdf/config.toml</code> with <code>nix profile</code>).</p>
+<p>A short example:</p>
+<pre><code class="language-toml">view.border = 2.0         # width of every interface outline, 0 to 8
+
+[themes.dark]
+background = "#000000"    # around and between the pages
+link = "#0000ff55"        # links to places in the document
+
+[keys]
+quit = ["q"]              # ZQ, ZZ and Ctrl-W no longer quit
+</code></pre>
+<h2 id="common-settings"><a class="header" href="#common-settings">Common settings</a></h2>
+<p><strong><code>view.border</code></strong> is the width of every outline in the interface, from 0 to 8.</p>
+<p><strong><code>undo_history</code></strong> (default 100) is how many undo steps, and as many redo steps,
+are kept for each document between sessions. Within a session, undo has no
+limit. With 0, the history is forgotten when you close the document.</p>
+<p><strong><code>view.jump_position</code></strong> (default 50) is where a jump puts its target: a
+percentage of the window's height, from the bottom (0) to the top (100). At 50
+the target is in the middle. The overview uses the same setting.</p>
+<p>Links to the top of a page, common for chapters in LaTeX documents, show that
+page's top at this height, so at 50 the end of the previous page fills the
+upper half. Set 100 to put targets at the top of the window instead.</p>
+<p><strong><code>overview.zoom</code></strong> (default <code>"view"</code>) is how the overview is zoomed.</p>
+<ul>
+<li><code>"view"</code> uses the main view's zoom, follows it as it changes, and keeps its
+sideways position.</li>
+<li>A number from 0.25 to 4 is how much of the overview's width the page fills: 1
+fits the width, 2 zooms in twice as much, 0.5 shows twice as much around the
+place. The page is centred, and above 1 its sides are cut off.</li>
+</ul>
+<p><strong><code>view.image_dpi</code></strong> (default 600, from 36 to 1200) is the resolution of the
+image <kbd>Y</kbd> copies of a <a href="features.html#copying-an-image">region or a selection</a>.
+It is lowered for a box that would have over 8 million pixels or over 4096 on a
+side. The keys are <code>yank_image</code> under <code>[keys.region]</code> and <code>[keys.visual]</code>.</p>
+<p><strong><code>view.note_icon_size</code></strong> (default 20, from 4 to 72) is the size, in page
+points, of the icons of sticky notes and <a href="features.html#comments">comments</a>. It
+applies to the notes you already have, and to the ones <code>:export</code> writes. A note
+near the edge of the page is moved in so that it shows whole.</p>
+<p><strong><code>view.caret</code></strong> is the shape of the visual-mode caret: <code>"bar"</code> (default), a
+line at the edge of the character; <code>"block"</code>, which fills the character; or
+<code>"outline"</code>, its box.</p>
+<p><strong><code>view.follow_centred</code></strong> (default false) keeps what you're moving vertically
+centred in the window. That covers visual mode, search, editing an annotation,
+the place preview and the active corner of a region. When it's off, the view
+scrolls only when what you're moving would leave the screen. Either way, moving
+or resizing an annotation with the mouse doesn't re-centre the view.</p>
+<p><strong><code>view.two_page</code></strong> (default false) shows the pages side by side.
+<strong><code>view.cover_alone</code></strong> (default true) then keeps the first page alone on the
+right, as in a printed book.</p>
+<h2 id="searching-the-web"><a class="header" href="#searching-the-web">Searching the web</a></h2>
+<p>Select some text (with <kbd>f</kbd>, say) and press <kbd>s</kbd> <kbd>s</kbd>
+to search for it on Google Scholar in your browser. The selection stays, so you
+can search it somewhere else too.</p>
+<p>The sites are under <code>[web_search]</code>:</p>
+<pre><code class="language-toml">[web_search]
+scholar = { keys = "ss", url = "https://scholar.google.com/scholar?q={}" }
+</code></pre>
+<p>Each site has:</p>
+<ul>
+<li><code>keys</code>, written as in <a href="configuration.html#key-bindings">Key bindings</a>.</li>
+<li><code>url</code>, an <code>http://</code> or <code>https://</code> address. Every <code>{}</code> in it is replaced by
+the selected text.</li>
+</ul>
+<p>Your settings merge with the defaults, so you can change just a site's keys
+(<code>scholar = { keys = "sx" }</code>) or just its <code>url</code>. To add a site, give it a new
+name. To turn a default site off, set <code>keys = ""</code>.</p>
+<p>A <code>url</code> without <code>{}</code> or with another scheme stops the config from loading. Keys
+that another action or an earlier site already uses are reported and skipped.</p>
+<h2 id="key-bindings"><a class="header" href="#key-bindings">Key bindings</a></h2>
+<p>Keys are written as in Vim: <code>j</code>, <code>gg</code>, <code>&lt;C-f&gt;</code>, <code>&lt;A-o&gt;</code>, <code>&lt;S-space&gt;</code> or
+<code>&lt;esc&gt;</code>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+A list under <code>[keys]</code> <strong>replaces</strong> all of that action's default keys.</p>
+</blockquote>
+<pre><code class="language-toml">[keys]
+quit = ["q"]
+
+[keys.visual]
+left = ["h", "&lt;left&gt;"]
+enter = ["v"]
+</code></pre>
+<h3 id="keys-for-each-mode"><a class="header" href="#keys-for-each-mode">Keys for each mode</a></h3>
+<p>The keys that only work in one mode have a table of their own:</p>
+<div class="table-wrapper"><table><thead><tr><th>Table</th><th>Works</th></tr></thead><tbody>
+<tr><td><code>[keys.visual]</code></td><td>In <a href="features.html#visual-mode">visual mode</a>; <code>enter</code> starts it</td></tr>
+<tr><td><code>[keys.region]</code></td><td>While a <a href="features.html#marking-a-region">region is marked</a>; <code>enter</code> starts it</td></tr>
+<tr><td><code>[keys.annotation]</code></td><td>While <a href="features.html#editing-annotations">editing an annotation</a></td></tr>
+<tr><td><code>[keys.place]</code></td><td>While <a href="features.html#fill--sign">placing an item</a> from the keyboard</td></tr>
+<tr><td><code>[keys.edit]</code></td><td>Where you <a href="keys.html#editing-text">type text</a></td></tr>
+<tr><td><code>[keys.fill]</code>, <code>[keys.tool]</code></td><td>With the fill &amp; sign tool, and with the other tools</td></tr>
+<tr><td><code>[keys.overview]</code></td><td>In the overview; <code>open</code> opens it</td></tr>
+</tbody></table>
+</div>
+<p>Because these keys only work in their mode, they can reuse keys that mean
+something else in normal mode.</p>
+<p>In the <code>:</code> menu, an action from a table is called <code>table_name</code>: <code>highlight</code> under
+<code>[keys.tool]</code> is <code>:tool_highlight</code>. The exceptions are <code>[keys.visual] enter</code>,
+which is <code>:visual</code>, <code>[keys.region] enter</code>, which is <code>:region</code>, and <code>[keys.overview] open</code>, which is <code>:overview</code>.</p>
+<p>A few things to know:</p>
+<ul>
+<li><kbd>Esc</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd> are the <code>cancel</code> action.</li>
+<li>A key that types a character can't be used under <code>[keys.edit]</code>.</li>
+<li>In visual mode, while editing an annotation and under <code>[keys.region]</code>, keys are
+read one at a time, so only single-key bindings work there.</li>
+<li>In the <a href="keys.html#the-info-panel"><code>:info</code></a> panel, <code>yank</code> copies, and the
+closing keys always work first. With <code>yank = ["gy"]</code>, <kbd>g</kbd> waits for
+the <kbd>y</kbd> and no longer goes to the first row.</li>
+</ul>
+<h2 id="themes"><a class="header" href="#themes">Themes</a></h2>
+<p>All the colours come from the theme. These ship built in:</p>
+<ul>
+<li><code>dark</code> and <code>light</code></li>
+<li><code>gruvbox_dark</code> and <code>gruvbox_light</code></li>
+<li><code>nord</code></li>
+<li><code>catppuccin_mocha</code> and <code>catppuccin_latte</code></li>
+</ul>
+<p><code>theme</code> names the one in use. <kbd>T</kbd> cycles through them, and
+<code>:theme NAME</code> picks one. <kbd>S</kbd> (or <code>:swap-theme</code>) switches between the
+two in <code>theme_pair</code>, which is <code>["dark", "light"]</code> by default.</p>
+<p>Some of the colours a theme sets:</p>
+<ul>
+<li><code>background</code> shows around and between the pages, and <code>page</code> is the paper.</li>
+<li><code>recolor = false</code> shows the document in its own colours.</li>
+<li><code>hint_key1</code> is the key of a hint to press next, and <code>hint_key2</code> the keys
+after it. Each is a table, such as
+<code>hint_key1 = { background = "#fabd2f", text = "#242424" }</code>.</li>
+<li><code>caret</code> is the visual-mode caret. It's optional: without it, the caret is
+the page's text colour, and a block caret is see-through so the letter under
+it stays readable.</li>
+<li><code>overview_band</code> (<code>#RRGGBBAA</code>, optional) marks the place in the overview.</li>
+</ul>
+<p><strong>Recolouring on the fly.</strong> <code>:recolor [on|off]</code> (or the <code>toggle_recolor</code> action)
+overrides the theme's <code>recolor</code> until you toggle it again, even across theme
+changes. It isn't saved. It has no key by default; bind one with, for example,
+<code>toggle_recolor = ["gR"]</code>.</p>
+<p><strong>Old themes.</strong> Before 0.12, the hint colours were four separate keys
+(<code>hint_key1_background</code>, <code>hint_key1_text</code>, …). A theme that still uses them
+fails to load, with an error naming the old key.</p>
+<h2 id="the-status-bar"><a class="header" href="#the-status-bar">The status bar</a></h2>
+<p>The status bar is a row of coloured blocks. <code>[[statusbar.left]]</code> and
+<code>[[statusbar.right]]</code> list them, drawn in order from each edge. Each block has:</p>
+<ul>
+<li><strong><code>text</code></strong>: what to show, with fields in braces: <code>{page}</code> <code>{pages}</code>
+<code>{label}</code> <code>{percent}</code> <code>{zoom}</code> <code>{chapter}</code> <code>{title}</code> <code>{file}</code> <code>{mode}</code>
+<code>{pending}</code> <code>{search}</code> <code>{selection}</code> <code>{message}</code>. A block whose fields are all
+empty isn't shown.</li>
+<li><strong><code>style</code></strong> (default <code>"auto"</code>): which of the theme's roles gives the block its
+colours. See below.</li>
+<li><strong><code>invert</code></strong> (default <code>false</code>): swaps the block's background and text colours.</li>
+<li><strong><code>priority</code></strong> (default 0): when the window is too narrow, the lowest-priority
+blocks are dropped first. Blocks are never cut short. The mode has 100 and the
+page 90 by default, so they stay longest.</li>
+</ul>
+<p>A few fields need explaining. <code>{mode}</code> is the mode's name in capitals, such as
+<code>VISUAL</code>, or <code>NORMAL</code>. <code>{search}</code> is only the match counter, such as <code>3/41</code>.</p>
+<p><strong>Styles.</strong> With <code>"auto"</code>, the block takes its colours from its first field
+that has a role: <code>{mode}</code> uses the current mode's role, and <code>{message}</code> uses
+<code>info</code>, <code>warn</code> or <code>error</code>. A block with neither is neutral. <code>"mode"</code> always uses
+the current mode's role, so <code>{ text = "{file}", style = "mode" }</code> changes
+colour with the mode.</p>
+<p>You can also invent a style, such as <code>"file"</code>, and give it colours in the theme
+with <code>roles.file = { background = "...", text = "..." }</code>.</p>
+<p><strong>Roles.</strong> The built-in roles are <code>mode_normal</code>, <code>mode_visual</code>, <code>mode_hint</code>,
+<code>mode_place</code>, <code>mode_edit</code>, <code>mode_tool</code>, <code>info</code>, <code>warn</code> and <code>error</code>. A theme sets
+them under <code>[themes.NAME.roles]</code>, such as
+<code>warn = { background = "#fabd2f", text = "#242424" }</code>. A role it leaves out is
+worked out from its other colours.</p>
+<p>Setting <code>left</code> or <code>right</code> replaces the whole list. Before 0.11 they were
+strings; a config that still uses that form fails to load, with an error naming
+<code>[[statusbar.left]]</code>.</p>
+<h2 id="what-is-stored-where"><a class="header" href="#what-is-stored-where">What is stored where</a></h2>
+<p>yavcpdf never changes the PDF. What it remembers for each document is kept in
+<code>{hash}.json</code> in the data folder: <code>~/.local/share/yavcpdf/</code> on Linux (other
+systems are in the
+<a href="installation.html#settings-folders-and-fonts-on-each-system">Settings folders table</a>).</p>
+<p>That includes your position, marks, bookmarks, jump history, rotation,
+two-page layout, portals, annotations, form values, and the undo and redo
+history. Other viewers don't see any of it until you <a href="features.html#exporting-annotations-and-forms"><code>:export</code></a>.</p>
+<p>A file keeps its data when it's moved, and when it's rebuilt at the same path.</p>
+<p>Your searches are shared by all documents, in <code>search_history</code> in the same
+folder, readable only by you. Delete the file to forget them.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+        <script>
+        window.addEventListener('load', function() {
+            window.setTimeout(window.print, 100);
+        });
+        </script>
+
+
+    </div>
+    </body>
+</html>
