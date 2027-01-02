@@ -1,0 +1,374 @@
+<!DOCTYPE HTML>
+<html lang="en" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Installation - yavcpdf</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A minimal, keyboard-driven PDF viewer">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="docs/theme/video.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">yavcpdf</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/araaha/yavcpdf" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+                        <a href="https://github.com/araaha/yavcpdf/edit/main/docs/installation.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="installation"><a class="header" href="#installation">Installation</a></h1>
+<p>yavcpdf is built for Linux x86_64 (X11 and Wayland), Windows x86_64, and a
+universal macOS app.</p>
+<h2 id="package-managers"><a class="header" href="#package-managers">Package managers</a></h2>
+<h3 id="arch-linux-aur"><a class="header" href="#arch-linux-aur">Arch Linux (AUR)</a></h3>
+<p><code>yavcpdf</code> builds it from source, and <code>yavcpdf-bin</code> installs the release
+binary. Use your AUR helper:</p>
+<pre><code class="language-sh">yay -S yavcpdf        # or: paru -S yavcpdf
+</code></pre>
+<blockquote>
+<p>The two packages conflict with each other. Both install <code>/usr/bin/yavcpdf</code>,
+<code>yavcpdf.desktop</code>, the reference configuration at
+<code>/usr/share/doc/yavcpdf/config.toml</code>, and this documentation in
+<code>/usr/share/doc/yavcpdf/</code>.</p>
+</blockquote>
+<h3 id="nix"><a class="header" href="#nix">Nix</a></h3>
+<p>The repository is a flake that builds yavcpdf from source for x86_64 and
+aarch64 Linux. Try it without installing:</p>
+<pre><code class="language-sh">nix run github:araaha/yavcpdf -- file.pdf
+</code></pre>
+<p>Install it into your profile:</p>
+<pre><code class="language-sh">nix profile install github:araaha/yavcpdf
+</code></pre>
+<p>On NixOS or with Home Manager, add the flake as an input and use its package
+(or <code>overlays.default</code>, which adds <code>pkgs.yavcpdf</code>):</p>
+<pre><code class="language-nix">{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    yavcpdf.url = "github:araaha/yavcpdf";
+    yavcpdf.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  outputs = { nixpkgs, yavcpdf, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ({ pkgs, ... }: {
+          environment.systemPackages = [ yavcpdf.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+        })
+      ];
+    };
+  };
+}
+</code></pre>
+<p>For Home Manager, put the same package in <code>home.packages</code>. Releases after
+0.7.0 include the flake: append a tag, as in <code>github:araaha/yavcpdf/vX.Y.Z</code>,
+to pin one.</p>
+<p>The package installs <code>yavcpdf.desktop</code>, the icon, the reference
+configuration at <code>share/doc/yavcpdf/config.toml</code>, and this documentation in
+<code>share/doc/yavcpdf/</code>. The binary is wrapped so it
+finds the OpenGL, Wayland, X11, xkbcommon and dbus libraries it loads at run
+time, and <code>fc-match</code> and <code>xdg-open</code>. The file chooser still needs
+<code>xdg-desktop-portal</code> with a backend, which NixOS sets up with
+<code>xdg.portal.enable</code>.</p>
+<p>On other distributions, the OpenGL from Nix can't find your system's GPU
+drivers, which NixOS keeps in <code>/run/opengl-driver</code>, and yavcpdf stops with
+"Found no glutin configs". Start it through
+<a href="https://github.com/nix-community/nixGL">nixGL</a>:</p>
+<pre><code class="language-sh">nix run --impure github:nix-community/nixGL -- yavcpdf file.pdf
+</code></pre>
+<p>or install yavcpdf another way on those systems.</p>
+<p><code>nix develop</code> opens a shell with Rust, clippy, rustfmt and rust-analyzer, in
+which <code>cargo run</code> works.</p>
+<h2 id="other-methods"><a class="header" href="#other-methods">Other methods</a></h2>
+<h3 id="binary-releases"><a class="header" href="#binary-releases">Binary releases</a></h3>
+<p>Download <code>yavcpdf-vX.Y.Z-x86_64-linux.tar.gz</code> from the
+<a href="https://github.com/araaha/yavcpdf/releases">releases page</a>, together with its
+<code>.sha256</code> file. Each archive contains the <code>yavcpdf</code> binary, <code>yavcpdf.desktop</code>,
+<code>README.md</code>, the <code>docs/</code> folder, the reference configuration <code>config.toml</code>, <code>LICENSE-MIT</code>,
+<code>LICENSE-APACHE</code>, <code>NOTICE</code>, <code>ATTRIBUTION.md</code> and the <code>licenses/</code> directory.
+The binary is built on Ubuntu 22.04, so it runs on systems with that glibc
+(2.35) or newer.</p>
+<p>At run time it needs OpenGL/EGL drivers, Wayland or X11 libraries (libwayland,
+libX11, libXcursor, libXi, libXrender, libxkbcommon and libxkbcommon-x11), dbus
+and fontconfig (<code>fc-match</code>). Optional: <code>xdg-desktop-portal</code> with a backend for
+the file chooser, and <code>xdg-utils</code> (<code>xdg-open</code>) for links.</p>
+<h3 id="windows"><a class="header" href="#windows">Windows</a></h3>
+<p>Download <code>yavcpdf-vX.Y.Z-x86_64-windows.zip</code> and its <code>.sha256</code> file from the
+<a href="https://github.com/araaha/yavcpdf/releases">releases page</a>. Unzip it anywhere
+and run <code>yavcpdf.exe</code>.</p>
+<ul>
+<li><strong>SmartScreen</strong> may warn you, because the program isn't signed. Choose "More
+info", then "Run anyway".</li>
+<li><strong>With no file</strong>, it opens the last document, or a blank page if there is
+none. <code>:open</code> or <code>:e</code> opens a file from there.</li>
+<li><strong>To make it your PDF viewer</strong>, right-click a PDF, choose <strong>Open with → Choose
+another app</strong>, pick <code>yavcpdf.exe</code> and tick "Always use this app".</li>
+</ul>
+<p>Links open in your default browser.</p>
+<h3 id="macos"><a class="header" href="#macos">macOS</a></h3>
+<p>Download <code>yavcpdf-vX.Y.Z-universal-macos.zip</code> (one build for Apple silicon and
+Intel) from the <a href="https://github.com/araaha/yavcpdf/releases">releases page</a>,
+together with its <code>.sha256</code> file. Unzip it and move <code>yavcpdf.app</code> to
+<code>/Applications</code>. The app is ad-hoc signed but not notarized, so Gatekeeper
+blocks the first launch: open System Settings → Privacy &amp; Security and click
+"Open Anyway", or run</p>
+<pre><code class="language-sh">xattr -dr com.apple.quarantine /Applications/yavcpdf.app
+</code></pre>
+<p>Run it from Terminal with a file:</p>
+<pre><code class="language-sh">/Applications/yavcpdf.app/Contents/MacOS/yavcpdf file.pdf
+open -a yavcpdf --args /absolute/path/to/file.pdf
+</code></pre>
+<p>Use an absolute path with <code>open</code>: LaunchServices starts the app with <code>/</code> as its
+working directory.</p>
+<p>Double-clicking a PDF in Finder and "Open With" do not open files in yavcpdf
+yet, so run it from Terminal with a file, or launch the app on its own, which
+opens the last document, or a blank page if there is none, where <code>:open</code> or <code>:e</code> open a file.</p>
+<h3 id="settings-folders-and-fonts-on-each-system"><a class="header" href="#settings-folders-and-fonts-on-each-system">Settings folders and fonts on each system</a></h3>
+<p><code>config.toml</code> and the per-document data (annotations, signature) live in:</p>
+<div class="table-wrapper"><table><thead><tr><th>System</th><th>Settings and data</th></tr></thead><tbody>
+<tr><td>Linux</td><td><code>~/.config/yavcpdf/</code> and <code>~/.local/share/yavcpdf/</code></td></tr>
+<tr><td>Windows</td><td><code>%APPDATA%\yavcpdf\</code> for both (<code>%USERPROFILE%\AppData\Roaming</code> if <code>APPDATA</code> is unset)</td></tr>
+<tr><td>macOS</td><td><code>~/Library/Application Support/yavcpdf/</code> for both</td></tr>
+</tbody></table>
+</div>
+<p>On every system <code>$XDG_CONFIG_HOME</code> and <code>$XDG_DATA_HOME</code> win when set.</p>
+<p>The <code>font</code> setting needs fontconfig's <code>fc-match</code>. Windows and macOS don't come
+with it, so they use the built-in font unless you install fontconfig, for
+example with <code>brew install fontconfig</code>.</p>
+<p>With Homebrew's fontconfig, the <code>font</code> setting only works when you start yavcpdf
+from a terminal. Apps started from Finder or the Dock don't look in
+<code>/opt/homebrew/bin</code>.</p>
+<h3 id="from-source"><a class="header" href="#from-source">From source</a></h3>
+<p>These build instructions are for Linux. Building needs Rust 1.95 or newer. The
+build fetches PdfCraft and the egui and winit forks it patches in from GitHub,
+so it needs network access. The run-time needs are the same as for the binary
+release: OpenGL/EGL drivers, Wayland or X11 libraries, dbus and fontconfig, and
+optionally <code>xdg-desktop-portal</code> and <code>xdg-utils</code>.</p>
+<pre><code class="language-sh">git clone https://github.com/araaha/yavcpdf.git
+cd yavcpdf
+cargo build --release --locked
+</code></pre>
+<p>Then install it by hand:</p>
+<pre><code class="language-sh">install -Dm755 target/release/yavcpdf ~/.local/bin/yavcpdf
+install -Dm644 assets/yavcpdf.desktop ~/.local/share/applications/yavcpdf.desktop
+xdg-mime default yavcpdf.desktop application/pdf    # to make it the default
+</code></pre>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="usage.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="usage.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
